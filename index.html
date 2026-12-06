@@ -107,9 +107,9 @@
   .tab{background:var(--panel);border:1px solid var(--line);color:var(--ink-dim);font-size:11px;letter-spacing:.3px;padding:5px 11px;border-radius:7px;cursor:pointer;font-family:var(--mono);flex:none;white-space:nowrap}
   .tab.on{background:var(--panel2);color:var(--ink);border-color:var(--accent);font-weight:600}
   .tabbar[hidden]{display:none}
-  .tabbar .tab{min-height:44px;padding:9px 13px;font-family:var(--sans);font-size:13px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none}
-  .tabbar .tab.on{border-bottom-color:var(--accent);color:var(--accent)}
-  .tabbar .tab:focus-visible,.primary-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+  .tabbar .tab,.tabbar .period-tab{min-height:44px;padding:9px 13px;font-family:var(--sans);font-size:13px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--ink-dim);flex:none;white-space:nowrap;cursor:pointer}
+  .tabbar .tab.on,.tabbar .period-tab.on{border-bottom-color:var(--accent);color:var(--accent);font-weight:600}
+  .tabbar .tab:focus-visible,.tabbar .period-tab:focus-visible,.primary-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
   .primary-nav{position:fixed;inset:auto 0 0;z-index:80;display:flex;justify-content:center;background:var(--panel);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));box-shadow:0 -4px 20px #00000012}
   .primary-nav:empty{display:none}
   .primary-nav button{flex:1 1 0;max-width:150px;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 2px;border:0;border-radius:9px;background:none;color:var(--ink-dim);font:11px var(--sans);cursor:pointer}
@@ -322,6 +322,10 @@
 </div>
 
 <nav class="tabbar" aria-label="カテゴリ内のタブ">
+  <button type="button" class="period-tab on" data-routine-period="daily" aria-pressed="true">Daily</button>
+  <button type="button" class="period-tab" data-routine-period="week" aria-pressed="false">Week</button>
+  <button type="button" class="period-tab" data-routine-period="month" aria-pressed="false">Month</button>
+  <button type="button" class="period-tab" data-routine-period="year" aria-pressed="false">Year</button>
   <button class="tab on" id="tabCheck">Routine</button>
   <button class="tab" id="tabToday">Today</button>
   <button class="tab" id="tabWorkout" style="display:none">Training</button>
@@ -367,13 +371,14 @@
   <div class="proglabel"><span id="progtxt">0 / 0 完了</span><span id="progpct">0%</span></div>
 </div>
 
+<p class="hint" id="routinePeriodHint"></p>
 <div id="groups"></div>
 
 <div class="toolbar">
   <button id="addBtn">＋ 項目を追加</button>
   <button id="manageBtn">項目を管理</button>
   <button id="groupBtn">グループを管理</button>
-  <button id="resetDay">今日のチェックをクリア</button>
+  <button id="resetDay">この日の全タブのチェックをクリア</button>
   <button id="resetAll" style="border-color:#d4795f;color:#d4795f">初期項目に戻す</button>
 </div>
 
@@ -1586,6 +1591,15 @@ function rqRender(selectedKey){
   else action.innerHTML='<p class="rq-result">この日の対象ルーチンをすべて達成すると、サイコロを1回振れます。</p>';
 }
 window.RoutineQuestCore={levelFor:rqLevel,diceFor:rqDice,maxLevel:RQ_MAX_LEVEL};
+const ROUTINE_PERIODS={daily:{label:'Daily',description:'毎日・平日・単発予定',freq:'daily'},week:{label:'Week',description:'毎週のルーチン',freq:'weekly'},month:{label:'Month',description:'毎月のルーチン',freq:'monthly'},year:{label:'Year',description:'毎年のルーチン',freq:'yearly'}};
+let routinePeriod=load('routine_period_v1','daily');
+if(!Object.hasOwn(ROUTINE_PERIODS,routinePeriod))routinePeriod='daily';
+function routinePeriodFor(it){return it.cal||it.group==='cal'?'daily':({weekly:'week',monthly:'month',yearly:'year'}[it.freq]||'daily');}
+function selectRoutinePeriod(period){
+  if(!Object.hasOwn(ROUTINE_PERIODS,period))return;
+  routinePeriod=period;lset('routine_period_v1',routinePeriod);render();
+}
+document.querySelectorAll('[data-routine-period]').forEach(btn=>{btn.onclick=()=>selectRoutinePeriod(btn.dataset.routinePeriod);});
 function render(){
   if(questVisible)rqMigrateLegacy();
   const key=iso(cur);
@@ -1600,7 +1614,10 @@ function render(){
   document.getElementById("duty").value=duties[key]||"";
 
   const dayChecks=checks[key]||{};
-  const due=allItems().filter(it=>dueToday(it,cur));
+  const allDue=allItems().filter(it=>dueToday(it,cur));
+  const due=allDue.filter(it=>routinePeriodFor(it)===routinePeriod),period=ROUTINE_PERIODS[routinePeriod];
+  document.querySelectorAll('[data-routine-period]').forEach(btn=>{const selected=btn.dataset.routinePeriod===routinePeriod;btn.classList.toggle('on',selected);btn.setAttribute('aria-pressed',String(selected));});
+  document.getElementById('routinePeriodHint').textContent='選択日に該当する'+period.description+'を表示 · この日の全ルーチン '+allDue.filter(it=>dayChecks[it.id]).length+' / '+allDue.length+' 完了';
   const cont=document.getElementById("groups");cont.innerHTML="";
   let total=0,done=0;
   GROUPS.forEach(gr=>{
@@ -1625,10 +1642,10 @@ function render(){
     });
     wrap.appendChild(ul);cont.appendChild(wrap);
   });
-  if(total===0)cont.innerHTML='<div class="empty">この日のルーチンはありません。</div>';
+  if(total===0)cont.innerHTML='<div class="empty">この日に該当する'+period.label+'のルーチンはありません。</div>';
   const pct=total?Math.round(done/total*100):0;
   document.getElementById("progfill").style.width=pct+"%";
-  document.getElementById("progtxt").textContent=`${done} / ${total} 完了`;
+  document.getElementById("progtxt").textContent=`${period.label}：${done} / ${total} 完了`;
   document.getElementById("progpct").textContent=pct+"%";
   document.getElementById("streak").textContent="🔥 連続 "+streak()+"日";
   advAwardRoutines();
@@ -1655,7 +1672,7 @@ document.getElementById("next").onclick=()=>{cur.setDate(cur.getDate()+1);setSha
 document.getElementById("todayBtn").onclick=()=>{setSharedDate(new Date());};
 document.getElementById("datePick").onchange=e=>{const[y,m,da]=e.target.value.split("-").map(Number);setSharedDate(new Date(y,m-1,da));};
 document.getElementById("duty").onchange=e=>{duties[iso(cur)]=e.target.value;lset(K_DUTY,duties);pushSoon();};
-document.getElementById("resetDay").onclick=()=>{if(confirm("この日のチェックをすべて消しますか？")){delete checks[iso(cur)];lset(K_CHECKS,checks);render();pushSoon();}};
+document.getElementById("resetDay").onclick=()=>{if(confirm("この日のDaily・Week・Month・Yearすべてのチェックを消しますか？")){delete checks[iso(cur)];lset(K_CHECKS,checks);render();pushSoon();}};
 document.getElementById("resetAll").onclick=()=>{
   if(!confirm("【警告】今の項目とグループをすべて消して、初期状態に戻します。\n本当に実行しますか？"))return;
   const ans=prompt("確認のため「リセット」と入力してください（キャンセルで中止）。\n※同期している場合、他の端末の項目も消えます。");
@@ -1690,7 +1707,7 @@ function openForm(it){
   document.getElementById("addDlgTitle").textContent = it ? (word+"を編集") : (word+"を追加");
   document.getElementById("f_label").value = it ? it.label : "";
   fillGroupSelect(it ? it.group : null);
-  document.getElementById("f_freq").value  = it ? it.freq  : "daily";
+  document.getElementById("f_freq").value  = it ? it.freq : (formMode==='rt'?ROUTINE_PERIODS[routinePeriod].freq:'daily');
   buildWd();
   if(it && it.freq==="weekly"){
     document.querySelectorAll("#wdPick span").forEach(s=>{
@@ -1704,6 +1721,11 @@ function openForm(it){
   document.getElementById("f_ym2").value = (it && it.ymd) ? it.ymd[2] : "";
   document.getElementById("f_yd2").value = (it && it.ymd) ? it.ymd[3] : "";
   document.getElementById("f_once").value = (it && it.once) ? it.once : "";
+  if(!it&&formMode==='rt'){
+    if(routinePeriod==='week')document.querySelector('#wdPick [data-w="'+cur.getDay()+'"]').classList.add('on');
+    if(routinePeriod==='month'){document.getElementById('f_dom1').value=cur.getDate();document.getElementById('f_dom2').value=cur.getDate();}
+    if(routinePeriod==='year'){document.getElementById('f_ym1').value=document.getElementById('f_ym2').value=cur.getMonth()+1;document.getElementById('f_yd1').value=document.getElementById('f_yd2').value=cur.getDate();}
+  }
   onFreqChange();
   addDlg.showModal();
 }
@@ -3451,8 +3473,9 @@ function renderRoutineNav(which){
   const group=routineNavGroup(which);if(!group)return;
   routineNavMemory[group.id]=which;
   const bar=document.querySelector('.tabbar'),tabs=routineGroupTabs(group.id);
-  tabOrder.forEach(k=>{const btn=document.getElementById(TAB_BTN_ID[k]);btn.style.display=tabs.includes(k)?'':'none';btn.setAttribute('aria-current',k===which?'page':'false');});
-  bar.hidden=tabs.length<2;
+  tabOrder.forEach(k=>{const btn=document.getElementById(TAB_BTN_ID[k]);btn.style.display=tabs.includes(k)&&!(which==='check'&&k==='check')?'':'none';btn.setAttribute('aria-current',k===which?'page':'false');});
+  document.querySelectorAll('[data-routine-period]').forEach(btn=>{btn.style.display=which==='check'?'':'none';});
+  bar.hidden=which!=='check'&&tabs.length<2;
   const nav=document.getElementById('primaryNav'),focused=nav.contains(document.activeElement)?document.activeElement.dataset.navGroup:null;
   nav.replaceChildren();
   ROUTINE_NAV_GROUPS.filter(g=>routineGroupTabs(g.id).length).forEach(g=>{
@@ -3690,6 +3713,7 @@ function installRoutineSwipe(){
   const t=Array.from(e.changedTouches).find(t=>t.identifier===start.id);if(!t)return;
   const dx=t.clientX-start.x,dy=t.clientY-start.y;
   if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.6||document.querySelector('dialog[open]'))return;
+  if(start.tab==='check'){const periods=Object.keys(ROUTINE_PERIODS),next=periods.indexOf(routinePeriod)+(dx<0?1:-1);if(next>=0&&next<periods.length)selectRoutinePeriod(periods[next]);return;}
   const order=routineGroupTabs(routineNavGroup(start.tab).id),next=order.indexOf(start.tab)+(dx<0?1:-1);
   if(next>=0&&next<order.length)showTab(order[next]);
  },{passive:true});
@@ -3697,7 +3721,7 @@ function installRoutineSwipe(){
 
 installRoutineSwipe();
 new ResizeObserver(entries=>{document.documentElement.style.setProperty('--routine-nav-height',entries[0].target.getBoundingClientRect().height+'px');}).observe(document.getElementById('primaryNav'));
-const APP_VERSION="OS v7.39"; // Routine・Today・Calendar・Health・Notesの5入口
+const APP_VERSION="OS v7.40"; // RoutineのDaily・Week・Month・Year
 document.getElementById("verLabel").textContent=APP_VERSION;
 document.getElementById("verBar").textContent=APP_VERSION;
 render();

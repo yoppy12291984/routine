@@ -252,7 +252,7 @@
   .vw-cal{background:#0f1a2e}
   html[data-theme="light"] .vw-training{background:#f6ede0}
   html[data-theme="light"] .vw-cal{background:#e9eef6}
-#viewCheck,#viewToday,#viewWorkout,#viewCal,#viewNotes,#viewInvest,#viewPacking,#viewLife,#viewNutrition,#viewAdventure{min-height:calc(100vh - 125px);min-height:calc(100dvh - 125px)}
+#viewPlan,#viewCheck,#viewToday,#viewWorkout,#viewCal,#viewNotes,#viewInvest,#viewPacking,#viewLife,#viewNutrition,#viewAdventure{min-height:calc(100vh - 125px);min-height:calc(100dvh - 125px)}
 #routineQuest[hidden]{display:none}
 /* Routine Quest: 日々の全達成をサイコロとレベルへ変える */
 .rq-card{margin:18px 0 22px;padding:16px;border:1px solid #735f37;border-radius:16px;background:linear-gradient(145deg,#171c23,#252b33);box-shadow:0 10px 26px #0003;color:#edf2ee;overflow:hidden}
@@ -326,6 +326,8 @@
 @media(max-width:400px){.wp-panel{padding:11px}.wp-form{grid-template-columns:1fr}.wp-form .wide{grid-column:auto}.wp-nav strong{font-size:13px}.wp-nav button{padding:8px}}
 .wp-auto{padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:10px 0}.wp-auto label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px}.wp-auto input{width:20px;height:20px}.wp-auto small{display:block;color:var(--ink-dim);font-size:11px;line-height:1.6}
 
+.health-subtabs[hidden]{display:none!important}.health-subtabs{margin:12px 0}.health-subtabs button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px}.health-subtabs button[aria-pressed=true]{border-color:var(--accent2);color:var(--accent2)}
+
 /* END WEEKLY PLANNER CSS */
 </style>
 
@@ -343,6 +345,12 @@
   <button type="button" class="period-tab" data-routine-period="week" aria-pressed="false">Week</button>
   <button type="button" class="period-tab" data-routine-period="month" aria-pressed="false">Month</button>
   <button type="button" class="period-tab" data-routine-period="year" aria-pressed="false">Year</button>
+  <button type="button" class="period-tab" data-plan-period="week" style="display:none">Week</button>
+  <button type="button" class="period-tab" data-plan-period="month" style="display:none">Month</button>
+  <button type="button" class="period-tab" data-plan-period="year" style="display:none">Year</button>
+  <button type="button" class="period-tab" data-calendar-section="calendar" style="display:none">Calendar</button>
+  <button type="button" class="period-tab" data-calendar-section="health" style="display:none">Health</button>
+  <button class="tab" id="tabPlan" style="display:none">Plan</button>
   <button class="tab on" id="tabCheck">Routine</button>
   <button class="tab" id="tabToday">Today</button>
   <button class="tab" id="tabWorkout" style="display:none">Training</button>
@@ -356,6 +364,7 @@
 </nav>
 <nav class="primary-nav" id="primaryNav" aria-label="メインナビゲーション"></nav>
 
+<div id="viewPlan" style="display:none"></div>
 <div id="viewCheck">
 <div class="top">
   <div class="datewrap">
@@ -373,6 +382,7 @@
   </div>
 </div>
 
+<section id="routineManual" class="wp-panel"></section>
 <div class="dutybar">
   <label>勤務区分</label>
   <select id="duty">
@@ -500,6 +510,7 @@
 </div>
 
 <div id="viewWorkout" class="tabview vw-training" style="display:none">
+<nav class="health-subtabs wp-tools" aria-label="Healthの記録" hidden></nav>
   <div class="top">
     <div class="datewrap">
       <div class="dnum" id="wDnum">--</div>
@@ -631,6 +642,7 @@
 <dialog id="advHistoryDlg" aria-labelledby="advHistoryTitle"><div class="adv-dialog-title"><h3 id="advHistoryTitle" tabindex="-1"></h3></div><div class="adv-dialog-body" id="advHistoryBody"></div><div class="adv-dialog-actions"><button id="advHistoryClose">閉じる</button></div></dialog>
 <div id="viewAdventure" style="display:none"><div id="adventureRoot"></div></div>
 <div id="viewNutrition" style="display:none">
+<nav class="health-subtabs wp-tools" aria-label="Healthの記録" hidden></nav>
   <div class="top"><div><h2 style="margin:0">Nutrition</h2><p class="hint">食べたものと、日ごとの摂取カロリー</p></div></div>
   <div class="controls" style="margin-bottom:16px"><button class="btn-ghost" id="nutritionPrev" aria-label="前の月">‹</button><b id="nutritionMonth"></b><button class="btn-ghost" id="nutritionNext" aria-label="次の月">›</button><button class="btn-ghost" id="nutritionNow">今月</button></div>
   <p id="nutritionSummary" class="hint"></p>
@@ -833,6 +845,7 @@
       </div>
     </div>
     <p class="hint" style="margin-top:14px">タブの名前を変更できます（空欄にすると元の名前に戻ります）。</p>
+    <div class="field"><label>AI計画</label><input id="tn_plan" placeholder="Plan"></div>
     <div class="field"><label>タブ1（ルーチン）</label><input id="tn_check" placeholder="Routine"></div>
     <div class="field"><label>タブ（Today）</label><input id="tn_today" placeholder="Today"></div>
     <div class="field"><label>タブ2（トレーニング）</label><input id="tn_workout" placeholder="Training"></div>
@@ -1129,6 +1142,7 @@ let cur=new Date();cur.setHours(0,0,0,0);
 function setSharedDate(d){
   const nd=new Date(d);nd.setHours(0,0,0,0);
   cur=new Date(nd);tCur=new Date(nd);invCur=new Date(nd);wCur=new Date(nd);
+  if(document.getElementById("viewPlan").style.display!=="none")wpRender();
   // 表示中のタブを再描画
   if(document.getElementById("viewCheck").style.display!=="none")render();
   if(document.getElementById("viewToday").style.display!=="none")tRender();
@@ -1757,6 +1771,55 @@ const WeeklyPlannerCore = (() => {
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=WeeklyPlannerCore;
 
+/* AI Plan navigation is independent from the manually managed Routine periods. */
+const PLAN_PERIODS=['week','month','year'];
+let planPeriod=load('routine_plan_period_v1','week');if(!PLAN_PERIODS.includes(planPeriod))planPeriod='week';
+function selectPlanPeriod(period){
+  if(!PLAN_PERIODS.includes(period))return;planPeriod=period;lset('routine_plan_period_v1',period);wpRender();
+  document.querySelectorAll('[data-plan-period]').forEach(b=>{const selected=b.dataset.planPeriod===period;b.classList.toggle('on',selected);b.setAttribute('aria-pressed',String(selected));});
+}
+function wpRenderLongRange(host,period){
+  const year=cur.getFullYear(),month=cur.getMonth(),first=iso(new Date(year,period==='year'?0:month,1)),last=iso(new Date(period==='year'?year+1:year,period==='year'?0:month+1,0));
+  const nav=wpEl('div',undefined,'wp-nav');
+  const move=n=>setSharedDate(new Date(period==='year'?year+n:year,period==='year'?0:month+n,1,12));
+  nav.append(wpButton(period==='year'?'‹ 前年':'‹ 前月',()=>move(-1)),wpEl('strong',period==='year'?year+'年':year+'年 '+(month+1)+'月'),wpButton(period==='year'?'翌年 ›':'翌月 ›',()=>move(1)));host.append(nav);
+  host.append(wpEl('p','届いている週間提案をまとめて表示します。独立した月間・年間のAI計画生成は今後対応予定です。','wp-sub'));
+  let count=0;
+  for(const [week,doc] of Object.entries(wpStore.weeks).sort(([a],[b])=>a.localeCompare(b))){
+    if(week>last||WeeklyPlannerCore.shift(week,6)<first)continue;
+    const entries=doc.entries.filter(e=>e.state!=='dismissed'&&(!e.value.date||(e.value.date<=last&&(e.value.endDate||e.value.date)>=first)));
+    if(!entries.length)continue;count++;
+    const box=wpEl('section',undefined,'wp-day wp-section'),heading=wpEl('header');heading.append(wpEl('h3',week+' の週'),wpButton('週間計画へ',()=>{setSharedDate(new Date(week+'T12:00:00'));selectPlanPeriod('week');}));box.append(heading);
+    for(const e of entries){
+      if(WeeklyPlannerCore.isActivity(e.value)){if(e.value.date)box.append(wpEl('p',e.value.date,'wp-sub'));box.append(wpEntryRow({week,...e}));}
+      else if(e.value.kind==='focus')box.append(wpEl('p','重点：'+e.value.label,'wp-row-title'));
+      else if(e.value.kind==='explanation'){const details=wpEl('details');details.append(wpEl('summary','AIの解説'),wpEl('p',e.value.label,'wp-row-title'));box.append(details);}
+      else if(e.value.kind==='load')box.append(wpEl('p',e.value.date+' · 負荷の提案：'+e.value.label,'wp-load'));
+    }
+    host.append(box);
+  }
+  if(!count)host.append(wpEl('p','この期間に届いているAI提案はありません。','wp-empty'));
+}
+function renderRoutineManual(){
+  const host=document.getElementById('routineManual');if(!host)return;host.replaceChildren();
+  const period=ROUTINE_PERIODS[routinePeriod];host.append(wpEl('p','MY ROUTINE','wp-kicker'),wpEl('h2',period.label+' · 自分のToDo'));
+  host.append(wpEl('p','自分で追加・編集するルーチンとToDoです。AIからの予定・計画は下のPlanで確認できます。','wp-sub'));
+  const actions=wpEl('div',undefined,'wp-tools');actions.append(wpButton('＋ ToDoを追加',()=>document.getElementById('addBtn').click()),wpButton('ToDoを編集・整理',()=>document.getElementById('manageBtn').click()));host.append(actions);
+}
+let healthLastTab='nutrition';
+function openCalendarSection(section){
+  if(section==='calendar'){if(visibleTabs().includes('cal'))showTab('cal');return;}
+  const choices=routineGroupTabs('calendar').filter(k=>k!=='cal');if(choices.length)showTab(choices.includes(healthLastTab)?healthLastTab:choices[0]);
+}
+function renderHealthSubnav(which){
+  if(which==='nutrition'||which==='workout')healthLastTab=which;
+  const choices=routineGroupTabs('calendar').filter(k=>k!=='cal');
+  document.querySelectorAll('.health-subtabs').forEach(host=>{
+    host.replaceChildren();host.hidden=choices.length<2;
+    for(const key of choices){const b=wpButton(tabNames[key]||TAB_DEFAULTS[key],()=>showTab(key));b.setAttribute('aria-pressed',String(key===which));host.append(b);}
+  });
+}
+
 /* Weekly UI: shared references, isolated local storage, explicit proposal adoption. */
 const WP_KEY='routine_planning_v1';
 let wpStore=WeeklyPlannerCore.empty(),wpStorageText=null,wpStorageError='',wpFilter='all',wpPreview=null,wpEdit=null,wpImportEpoch=0;
@@ -1806,8 +1869,8 @@ function wpTime(v,day){
   const prefix=day&&v.date<day?v.date.slice(5)+'から継続 · ':'';
   return prefix+(v.start||'時刻未定')+(v.end?'–'+(v.endDate&&v.endDate!==v.date?v.endDate.slice(5)+' ':'')+v.end:'');
 }
-function wpJump(date,target='daily'){
-  setSharedDate(new Date(date+'T12:00:00'));if(target==='today')showTab('today');else{showTab('check');selectRoutinePeriod('daily');}window.scrollTo({top:0,behavior:'smooth'});
+function wpJump(date,target='today'){
+  setSharedDate(new Date(date+'T12:00:00'));showTab('today');window.scrollTo({top:0,behavior:'smooth'});
 }
 function wpEntryRow(entry,day){
   const v=entry.value,row=wpEl('article',undefined,'wp-row');row.dataset.wpKey=entry.key;row.dataset.wpWeek=entry.week;
@@ -1841,11 +1904,11 @@ function wpDayContent(box,date,legacy=true){
 }
 function wpRender(){
   const host=document.getElementById('wpRoutine');if(!host)return;
-  const visible=routinePeriod==='week'||routinePeriod==='daily';host.hidden=!visible;if(!visible)return;
-  host.replaceChildren();const weekly=routinePeriod==='week',date=iso(cur),week=WeeklyPlannerCore.monday(date),doc=wpStore.weeks[week];
-  const head=wpEl('div',undefined,'wp-head'),title=wpEl('div');title.append(wpEl('p',weekly?'WEEKLY PLAN':'DAILY PLAN','wp-kicker'),wpEl('h2',weekly?'今週を見渡す':'今日の予定と週間の提案'));head.append(title);
+  host.hidden=false;
+  host.replaceChildren();const weekly=planPeriod==='week',date=iso(cur),week=WeeklyPlannerCore.monday(date),doc=wpStore.weeks[week];
+  const head=wpEl('div',undefined,'wp-head'),title=wpEl('div');title.append(wpEl('p',weekly?'AI WEEKLY PLAN':planPeriod==='month'?'AI MONTHLY VIEW':'AI YEARLY VIEW','wp-kicker'),wpEl('h2',weekly?'AIの週間計画':planPeriod==='month'?'AIの計画を月で見る':'AIの計画を年で見る'));head.append(title);
   const entryTools=wpEl('div',undefined,'wp-tools');entryTools.append(wpButton('AIから週間計画を受け取る',()=>wpOpenInbox()),wpButton('JSONで取り込む',()=>wpOpenImport()));head.append(entryTools);host.append(head);
-  host.append(wpEl('p',wpStorageError||'週間計画はこの端末に保存されます。Week・Daily・Todayは同じ項目を参照します。','wp-sub'));
+  host.append(wpEl('p',wpStorageError||'AIから届いた提案・計画です。Todayと同じ項目を参照し、この端末に保存します。','wp-sub'));
   wpAutoPanel(host);
   if(weekly){
     const nav=wpEl('div',undefined,'wp-nav');const move=n=>{setSharedDate(new Date(WeeklyPlannerCore.shift(week,n)+'T12:00:00'));};
@@ -1856,7 +1919,7 @@ function wpRender(){
     const grid=wpEl('div',undefined,'wp-grid');
     for(let i=0;i<7;i++){
       const d=WeeklyPlannerCore.shift(week,i),card=wpEl('section',undefined,'wp-day'+(d===iso(new Date())?' wp-today':''));card.dataset.date=d;
-      const header=wpEl('header');header.append(wpEl('h3',['月','火','水','木','金','土','日'][i]+' '+d.slice(5).replace('-','/')),wpButton('Dailyへ',()=>wpJump(d)));card.append(header);
+      const header=wpEl('header');header.append(wpEl('h3',['月','火','水','木','金','土','日'][i]+' '+d.slice(5).replace('-','/')),wpButton('Todayへ',()=>wpJump(d)));card.append(header);
       if(duties[d])card.append(wpEl('p','勤務：'+duties[d],'wp-load'));
       const load=doc?.entries.find(e=>e.key==='load:'+d);if(load)card.append(wpEl('p','負荷の提案：'+({light:'軽め',normal:'通常',busy:'多め'})[load.value.level]+' · '+load.value.label,'wp-load'));
       wpDayContent(card,d);grid.append(card);
@@ -1868,15 +1931,14 @@ function wpRender(){
     const dismissed=(doc?.entries||[]).filter(e=>e.state==='dismissed'&&WeeklyPlannerCore.isActivity(e.value));if(dismissed.length){const details=wpEl('details');details.append(wpEl('summary','見送った提案 '+dismissed.length+'件'));dismissed.forEach(e=>details.append(wpEntryRow({week,...e})));host.append(details);}
     const tools=wpEl('div',undefined,'wp-tools wp-section');tools.append(wpButton('AIに渡す情報',()=>wpOpenContext(week)),wpButton('週間データを保存',wpDownload));
     if(wpStore.undo[week])tools.append(wpButton('直前の取込を取り消す',()=>{if(confirm('この週の直前の取り込みを取り消します。自動受信も停止し、同じ案の再反映を防ぎます。'))wpDo(async()=>{wpSetAuto(false);await wpCommit(s=>WeeklyPlannerCore.undo(s,week));});}));host.append(tools);
-    host.append(wpEl('p','下の定期ルーチンは選択日 '+date+' の項目です。従来のチェックをそのまま利用できます。','wp-sub'));
+    host.append(wpEl('p','自分のToDoはRoutineへ。当日の実行・記録はTodayで確認できます。','wp-sub'));
   }else{
-    const prior=wpFilter;wpFilter='all';wpDayContent(host,date);wpFilter=prior;
-    const controls=wpEl('div',undefined,'wp-tools');controls.append(wpButton('Todayで既存の予定を編集',()=>wpJump(date,'today')),wpButton('Weekを見る',()=>selectRoutinePeriod('week')));host.append(controls);
+    wpRenderLongRange(host,planPeriod);
   }
 }
 function wpRenderToday(){
   const host=document.getElementById('wpToday');if(!host)return;const d=iso(tCur),entries=WeeklyPlannerCore.forDate(wpStore,d);host.hidden=!entries.length;if(!entries.length)return;
-  host.replaceChildren();host.append(wpEl('h2','週間計画からの提案・予定'),wpEl('p','Week・Dailyと共通です。既存の時間割や時間集計には複製しません。週間計画はこの端末に保存されます。','wp-sub'));
+  host.replaceChildren();host.append(wpEl('h2','Planからの提案・予定'),wpEl('p','Planと共通です。既存の時間割や時間集計には複製しません。週間計画はこの端末に保存されます。','wp-sub'));
   const order=v=>v.kind==='plan'&&(v.allDay||v.date<d)?'00:00':v.start||'99:99';
   entries.sort((a,b)=>order(a.value).localeCompare(order(b.value))).forEach(e=>host.append(wpEntryRow(e,d)));
 }
@@ -1920,7 +1982,7 @@ async function wpApply(){
     if(!selected.length)throw Error('反映する項目を1件以上選択してください。');
     if(!confirm(selected.length+'件の提案を取り込みます。既存Today・Calendar・Routineと保護された項目は変更しません。')){button.disabled=false;return;}
     await wpCommit(s=>WeeklyPlannerCore.apply(s,snap.view,selected),snap.expected);
-    wpPreview=null;document.getElementById('wpImportDlg').close();setSharedDate(new Date(snap.view.p.weekStart+'T12:00:00'));showTab('check');selectRoutinePeriod('week');
+    wpPreview=null;document.getElementById('wpImportDlg').close();setSharedDate(new Date(snap.view.p.weekStart+'T12:00:00'));showTab('plan');selectPlanPeriod('week');
   }catch(e){wpStatus('反映できません：'+e.message+'\n入力内容は保持しています。');}
 }
 function wpOpenEditor(entry){
@@ -1955,7 +2017,7 @@ function wpDownload(){
   const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(wpStore,null,2)],{type:'application/json'}));a.href=url;a.download='routine-weekly-backup-'+iso(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function wpInstall(){
-  const main=wpEl('section',undefined,'wp-panel');main.id='wpRoutine';document.querySelector('#viewCheck .dutybar').before(main);
+  const main=wpEl('section',undefined,'wp-panel');main.id='wpRoutine';document.getElementById('viewPlan').append(main);
   const day=wpEl('section',undefined,'wp-panel');day.id='wpToday';day.hidden=true;document.querySelector('#viewToday .top').after(day);
   document.body.insertAdjacentHTML('beforeend',`<dialog id="wpImportDlg" class="wp-modal"><div class="wp-modal-body"><div class="wp-head"><h2>週間計画JSON</h2><button type="button" data-wp-close>閉じる</button></div><p class="wp-sub">AI案は提案として保存します。手動編集・採用・完了・見送りをした項目は再取り込みから保護します。週間計画はこの端末のみの保存です。</p><label for="wpImportText">週間JSONを貼り付け</label><textarea id="wpImportText" rows="9" spellcheck="false"></textarea><details><summary>AIへの依頼文・形式例</summary><pre id="wpGuide"></pre></details><p id="wpImportStatus" class="wp-status" role="status"></p><div id="wpDiff"></div><div class="wp-tools wp-sticky"><button type="button" id="wpCheck">内容を確認</button><button type="button" id="wpApply" disabled>選択した提案を取り込む</button></div></div></dialog>
   <dialog id="wpEditDlg" class="wp-modal"><div class="wp-modal-body"><div class="wp-head"><h2>週間の項目を編集</h2><button type="button" data-wp-close>閉じる</button></div><p class="wp-sub" id="wpEditHint"></p><div class="wp-form"><label class="wide">内容<input id="wpEditLabel" maxlength="300"></label><label>日付<input type="date" id="wpEditDate"></label><label>分野<select id="wpEditDomain"></select></label><label>状態<select id="wpEditState"><option value="suggested">提案</option><option value="accepted">採用済み</option><option value="done">完了</option><option value="dismissed">見送り</option></select></label></div><div id="wpEditTimes"><label><input id="wpEditAllDay" type="checkbox"> 終日</label><div class="wp-form"><label>開始<input id="wpEditStart" type="time"></label><label>終了<input id="wpEditEnd" type="time"></label><label>終了日<input id="wpEditEndDate" type="date"></label></div></div><p class="wp-sub">保存すると、以後のAI取り込みからこの項目を保護します。</p><p id="wpEditStatus" class="wp-status" role="status"></p><button id="wpEditSave" type="button">保存</button></div></dialog>
@@ -2162,6 +2224,7 @@ function render(){
   advAwardRoutines();
   rqRender(key);
   wpRender();
+  renderRoutineManual();
 }
 function toggle(key,id){
   if(!checks[key])checks[key]={};
@@ -2349,6 +2412,9 @@ function showTab(which){
   document.getElementById("tabAdventure").classList.toggle("on",which==="adventure");
   if(which==="adventure"){renderAdventure();advMaybeStory(0);}
   const vw=document.getElementById("viewWorkout"),vn=document.getElementById("viewNotes"),vt=document.getElementById("viewToday"),vi=document.getElementById("viewInvest"),vp=document.getElementById("viewPacking"),vl=document.getElementById("viewLife");
+  document.getElementById("viewPlan").style.display=which==="plan"?"block":"none";
+  document.getElementById("tabPlan").classList.toggle("on",which==="plan");
+  if(which==="plan")wpRender();
   viewCheck.style.display=which==="check"?"block":"none";
   vw.style.display=which==="workout"?"block":"none";
   viewCal.style.display=which==="cal"?"block":"none";
@@ -2382,6 +2448,9 @@ function showTab(which){
   if(activeBtn){const bar=activeBtn.parentElement,r=activeBtn.getBoundingClientRect(),b=bar.getBoundingClientRect();if(r.left<b.left)bar.scrollLeft+=r.left-b.left;else if(r.right>b.right)bar.scrollLeft+=r.right-b.right;}
 }
 tabCheck.onclick=()=>showTab("check");
+document.getElementById("tabPlan").onclick=()=>showTab("plan");
+document.querySelectorAll('[data-plan-period]').forEach(b=>b.onclick=()=>selectPlanPeriod(b.dataset.planPeriod));
+document.querySelectorAll('[data-calendar-section]').forEach(b=>b.onclick=()=>openCalendarSection(b.dataset.calendarSection));
 tabCal.onclick=()=>showTab("cal");
 document.getElementById("tabWorkout").onclick=()=>showTab("workout");
 document.getElementById("tabNotes").onclick=()=>showTab("notes");
@@ -3938,9 +4007,10 @@ applyTheme(theme);
 function setTheme(t){theme=t;lset("routine_theme_v1",theme);applyTheme(theme);paintThemePick();}
 document.getElementById("themeToggle").onclick=()=>setTheme(theme==="light"?"dark":"light");
 
-const TAB_DEFAULTS={check:"Routine",today:"Today",workout:"Training",cal:"Calendar",notes:"Notes",invest:"Investment",packing:"Packing",life:"Lifehack",nutrition:"Nutrition",adventure:"Adventure"};
+const TAB_DEFAULTS={plan:"Plan",check:"Routine",today:"Today",workout:"Training",cal:"Calendar",notes:"Notes",invest:"Investment",packing:"Packing",life:"Lifehack",nutrition:"Nutrition",adventure:"Adventure"};
 let tabNames=load("routine_tabnames_v1",{});
 function applyTabNames(){
+  document.getElementById("tabPlan").textContent=tabNames.plan||TAB_DEFAULTS.plan;
   document.getElementById("tabAdventure").textContent=tabNames.adventure||TAB_DEFAULTS.adventure;
   document.getElementById("tabNutrition").textContent=tabNames.nutrition||TAB_DEFAULTS.nutrition;
   document.getElementById("tabCheck").textContent=tabNames.check||TAB_DEFAULTS.check;
@@ -3954,8 +4024,8 @@ function applyTabNames(){
 }
 applyTabNames();
 
-const TAB_ORDER_DEFAULT=["check","today","adventure","workout","cal","nutrition","notes","invest","packing","life"];
-const TAB_BTN_ID={check:"tabCheck",today:"tabToday",workout:"tabWorkout",cal:"tabCal",notes:"tabNotes",invest:"tabInvest",packing:"tabPacking",life:"tabLife",nutrition:"tabNutrition",adventure:"tabAdventure"};
+const TAB_ORDER_DEFAULT=["check","plan","today","adventure","workout","cal","nutrition","notes","invest","packing","life"];
+const TAB_BTN_ID={plan:"tabPlan",check:"tabCheck",today:"tabToday",workout:"tabWorkout",cal:"tabCal",notes:"tabNotes",invest:"tabInvest",packing:"tabPacking",life:"tabLife",nutrition:"tabNutrition",adventure:"tabAdventure"};
 let tabOrder=load("routine_taborder_v1",null);
 if(!Array.isArray(tabOrder)||!tabOrder.length){tabOrder=TAB_ORDER_DEFAULT.slice();}
 // 新しいタブが増えたら、既存の並び順の末尾に足す（既存の並びは尊重）
@@ -3974,9 +4044,9 @@ function visibleTabs(){return tabOrder.filter(k=>tabVisibility[k]!==false);}
 // 保存済みのタブID・名前・順序を維持し、入口だけをカテゴリに分ける。
 const ROUTINE_NAV_GROUPS=[
   {id:'routine',label:'Routine',tabs:['check','adventure'],icon:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="m8 12 3 3 5-6"/>'},
+  {id:'plan',label:'Plan',tabs:['plan'],icon:'<path d="M5 3h10l4 4v14H5Z"/><path d="M9 11h6m-6 4h6M15 3v5h4"/>'},
   {id:'today',label:'Today',tabs:['today'],icon:'<circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>'},
-  {id:'calendar',label:'Calendar',tabs:['cal'],icon:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h2m3 0h2m-7 3h2m3 0h2"/>'},
-  {id:'health',label:'Health',tabs:['nutrition','workout'],icon:'<path d="M20 5c-3-3-6-1-8 1-2-2-5-4-8-1-4 4 1 9 8 15 7-6 12-11 8-15Z"/><path d="M5 12h4l2-3 2 6 2-3h4"/>'},
+  {id:'calendar',label:'Calendar',tabs:['cal','nutrition','workout'],icon:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h2m3 0h2m-7 3h2m3 0h2"/>'},
   {id:'notes',label:'Notes',tabs:['notes','packing','invest','life'],icon:'<path d="M5 3h11l3 3v15H5Z"/><path d="M9 9h6m-6 4h6m-6 4h4"/>'}
 ];
 const routineNavMemory={};
@@ -3986,9 +4056,13 @@ function renderRoutineNav(which){
   const group=routineNavGroup(which);if(!group)return;
   routineNavMemory[group.id]=which;
   const bar=document.querySelector('.tabbar'),tabs=routineGroupTabs(group.id);
-  tabOrder.forEach(k=>{const btn=document.getElementById(TAB_BTN_ID[k]);btn.style.display=tabs.includes(k)&&!(which==='check'&&k==='check')?'':'none';btn.setAttribute('aria-current',k===which?'page':'false');});
+  tabOrder.forEach(k=>{const btn=document.getElementById(TAB_BTN_ID[k]);btn.style.display=tabs.includes(k)&&which!=='plan'&&group.id!=='calendar'&&!(which==='check'&&k==='check')?'':'none';btn.setAttribute('aria-current',k===which?'page':'false');});
   document.querySelectorAll('[data-routine-period]').forEach(btn=>{btn.style.display=which==='check'?'':'none';});
-  bar.hidden=which!=='check'&&tabs.length<2;
+  document.querySelectorAll('[data-plan-period]').forEach(btn=>{btn.style.display=which==='plan'?'':'none';const on=btn.dataset.planPeriod===planPeriod;btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',String(on));});
+  const sections=[...(tabs.includes('cal')?['calendar']:[]),...(tabs.some(k=>k==='nutrition'||k==='workout')?['health']:[])];
+  document.querySelectorAll('[data-calendar-section]').forEach(btn=>{btn.style.display=group.id==='calendar'&&sections.includes(btn.dataset.calendarSection)?'':'none';const on=btn.dataset.calendarSection===(which==='cal'?'calendar':'health');btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',String(on));});
+  bar.hidden=which!=='check'&&which!=='plan'&&(group.id==='calendar'?sections.length<2:tabs.length<2);
+  renderHealthSubnav(which);
   const nav=document.getElementById('primaryNav'),focused=nav.contains(document.activeElement)?document.activeElement.dataset.navGroup:null;
   nav.replaceChildren();
   ROUTINE_NAV_GROUPS.filter(g=>routineGroupTabs(g.id).length).forEach(g=>{
@@ -4053,6 +4127,7 @@ function paintThemePick(){
 }
 document.getElementById("settingsBtn").onclick=()=>{
   paintThemePick();
+  document.getElementById("tn_plan").value=tabNames.plan||"";
   document.getElementById("tn_check").value=tabNames.check||"";
   document.getElementById("tn_today").value=tabNames.today||"";
   document.getElementById("tn_workout").value=tabNames.workout||"";
@@ -4182,6 +4257,7 @@ document.querySelectorAll("#themePick span").forEach(s=>{
 });
 document.getElementById("settingsSave").onclick=()=>{
   tabNames={
+    plan:document.getElementById("tn_plan").value.trim(),
     check:document.getElementById("tn_check").value.trim(),
     today:document.getElementById("tn_today").value.trim(),
     workout:document.getElementById("tn_workout").value.trim(),
@@ -4204,7 +4280,7 @@ function installRoutineSwipe(){
  const current=()=>visibleTabs().find(id=>document.getElementById(TAB_BTN_ID[id]).classList.contains('on'));
  function blocked(target){
   if(document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select,[contenteditable="true"]'))return true;
-  if(!target.closest('#viewCheck,#viewToday,#viewWorkout,#viewCal,#viewNotes,#viewInvest,#viewPacking,#viewLife,#viewNutrition'))return true;
+  if(!target.closest('#viewPlan,#viewCheck,#viewToday,#viewWorkout,#viewCal,#viewNotes,#viewInvest,#viewPacking,#viewLife,#viewNutrition'))return true;
   if(target.closest('input,textarea,select,button,a,[contenteditable="true"],canvas,[draggable="true"]'))return true;
   for(let el=target;el&&el!==document.body;el=el.parentElement){
    if(el.scrollWidth>el.clientWidth+5&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true;
@@ -4227,6 +4303,7 @@ function installRoutineSwipe(){
   const dx=t.clientX-start.x,dy=t.clientY-start.y;
   if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.6||document.querySelector('dialog[open]'))return;
   if(start.tab==='check'){const periods=Object.keys(ROUTINE_PERIODS),next=periods.indexOf(routinePeriod)+(dx<0?1:-1);if(next>=0&&next<periods.length)selectRoutinePeriod(periods[next]);return;}
+  if(start.tab==='plan'){const next=PLAN_PERIODS.indexOf(planPeriod)+(dx<0?1:-1);if(next>=0&&next<PLAN_PERIODS.length)selectPlanPeriod(PLAN_PERIODS[next]);return;}
   const order=routineGroupTabs(routineNavGroup(start.tab).id),next=order.indexOf(start.tab)+(dx<0?1:-1);
   if(next>=0&&next<order.length)showTab(order[next]);
  },{passive:true});
@@ -4234,7 +4311,7 @@ function installRoutineSwipe(){
 
 installRoutineSwipe();
 new ResizeObserver(entries=>{document.documentElement.style.setProperty('--routine-nav-height',entries[0].target.getBoundingClientRect().height+'px');}).observe(document.getElementById('primaryNav'));
-const APP_VERSION="OS v7.43"; // 週間計画の自動受信・提案更新
+const APP_VERSION="OS v7.44"; // Plan独立・CalendarにHealth統合
 document.getElementById("verLabel").textContent=APP_VERSION;
 document.getElementById("verBar").textContent=APP_VERSION;
 render();

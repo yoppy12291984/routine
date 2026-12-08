@@ -1808,6 +1808,7 @@ function lpFeedbackApply(s){
  for(const record of s.feedback?.remote||[]){const p=PeriodPlannerCore.plans(s)[record.payload.periodKey],e=p?.entries.find(e=>e.key===record.payload.key);if(!e||p.planId!==record.payload.planId||(s.feedback.queue||[]).some(q=>q.ref===record.ref))continue;
   if(e.locked&&e.feedbackRevision===undefined)continue;
   if((e.feedbackRevision||0)>record.revision)continue;
+  if(!e.locked||e.feedbackRevision!==record.revision||JSON.stringify(e.value)!==JSON.stringify(record.payload.value)||e.state!==record.payload.state){p.version++;delete s.periods.undo[record.payload.periodKey];}
   e.value=WeeklyPlannerCore.clone(record.payload.value);e.state=record.payload.state;e.locked=true;e.feedbackRevision=record.revision;
  }
  return s;
@@ -1849,7 +1850,7 @@ function lpOpenEditor(k,e){let dlg=document.getElementById('lpEditDlg');if(!dlg)
 
 function lpCheckLinks(p){
  const ids=p.entries.flatMap(e=>[...(e.value.goalIds||[]),...(e.value.parentGoalIds||[])]);
- for(const id of ids){const target=PeriodPlannerCore.find(wpStore,id);if(!target||target.state==='dismissed')throw Error('関連目標が未受信または見送りです。');const ref=lpRef(target.periodKey,target.key);if(wpStore.feedback?.queue?.some(q=>q.ref===ref))throw Error('上位目標の手動編集が未同期です。');const remote=wpStore.feedback?.remote?.find(r=>r.ref===ref);if(remote?.updatedAt&&Date.parse(remote.updatedAt)>Date.parse(p.generatedAt))throw Error('AI生成後に上位目標が編集されています。');}
+ for(const id of ids){const target=PeriodPlannerCore.find(wpStore,id);if(!target||['dismissed','done'].includes(target.state))throw Error('関連目標が未受信・完了・見送りです。');const ref=lpRef(target.periodKey,target.key);if(wpStore.feedback?.queue?.some(q=>q.ref===ref))throw Error('上位目標の手動編集が未同期です。');const remote=wpStore.feedback?.remote?.find(r=>r.ref===ref);if(remote?.updatedAt&&Date.parse(remote.updatedAt)>Date.parse(p.generatedAt))throw Error('AI生成後に上位目標が編集されています。');}
 }
 
 /* AI Plan navigation is independent from the manually managed Routine periods. */

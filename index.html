@@ -334,6 +334,9 @@
 
 .wp-nav-center{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}.wp-nav .wp-current{min-height:36px;padding:4px 16px;color:var(--accent);border-color:var(--accent)}.wp-past{margin-bottom:14px}.wp-routine-todos{padding:0;border:0;background:transparent}.wp-routine-title{font-size:14px;color:var(--accent2);margin:16px 0 8px}.wp-routine-task{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:8px 0}.wp-routine-task label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;line-height:1.6;cursor:pointer}.wp-routine-task input{width:20px;height:20px;flex:none;accent-color:var(--accent2)}.wp-routine-task label:has(input:checked) span{text-decoration:line-through;color:var(--ink-dim)}
 
+/* Compact secondary controls for shared Routine todos. */
+.wp-routine-task{padding:8px 12px}.wp-routine-task label{min-height:36px}.wp-routine-task .wp-row-actions{margin-top:4px;gap:8px}.wp-routine-task .wp-row-actions button{min-height:28px;height:28px;min-width:52px;padding:3px 12px;border-radius:6px;font-size:11px;line-height:20px;box-sizing:border-box}.wp-routine-task .wp-badge{margin-right:auto;padding:2px 6px;border:0;border-radius:4px;font-size:10px;letter-spacing:.06em;color:var(--accent2);background:color-mix(in srgb,var(--accent2) 9%,transparent)}
+
 /* END WEEKLY PLANNER CSS */
 </style>
 
@@ -2030,7 +2033,8 @@ function wpRenderRoutineTodos(){
     const label=wpEl('label'),check=wpEl('input');check.type='checkbox';check.checked=entry.state==='done';check.disabled=entry.state==='dismissed';
     check.onchange=()=>wpDo(()=>wpCommit(s=>WeeklyPlannerCore.edit(s,entry.week,entry.key,null,check.checked?'done':'accepted')));
     label.append(check,wpEl('span',entry.value.label));el.append(label);
-    const actions=wpEl('div',undefined,'wp-row-actions');actions.append(wpBadge(entry.state==='suggested'?'AI提案':entry.state==='done'?'完了':entry.state==='dismissed'?'削除済み':'採用済み'));
+    const actions=wpEl('div',undefined,'wp-row-actions'),badge=wpBadge(entry.state==='suggested'?'AI':entry.state==='done'?'完了':entry.state==='dismissed'?'削除済み':'採用済み');
+    if(entry.state==='suggested'){badge.title='AIによる提案';badge.setAttribute('aria-label','AIによる提案');}actions.append(badge);
     if(entry.state==='dismissed')actions.append(wpButton('戻す',()=>wpDo(()=>wpCommit(s=>WeeklyPlannerCore.edit(s,entry.week,entry.key,null,'suggested')))));
     else actions.append(wpButton('編集',()=>wpOpenEditor(entry)),wpButton('削除',()=>{if(confirm('このToDoをPlan・Todayからも非表示にします。AIによる再取り込みでは復活しません。'))wpDo(()=>wpCommit(s=>WeeklyPlannerCore.edit(s,entry.week,entry.key,null,'dismissed')));}));
     el.append(actions);return el;
@@ -4433,7 +4437,7 @@ function installRoutineSwipe(){
 
 installRoutineSwipe();
 new ResizeObserver(entries=>{document.documentElement.style.setProperty('--routine-nav-height',entries[0].target.getBoundingClientRect().height+'px');}).observe(document.getElementById('primaryNav'));
-const APP_VERSION="OS v7.47"; // Routine・Planの表示を簡潔化
+const APP_VERSION="OS v7.48"; // Routine・Planの表示を簡潔化
 document.getElementById("verLabel").textContent=APP_VERSION;
 document.getElementById("verBar").textContent=APP_VERSION;
 render();

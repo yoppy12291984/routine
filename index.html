@@ -2473,7 +2473,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=RoutineBridgeCore;
 
 /* Compact bridge UI and durable, revision-checked native-state synchronization. */
 const RB_CACHE='routine_bridge_cache_v1',RB_BACKUP='routine_bridge_backup_v1';
-let rbCache=null,rbMeta=null,rbBusy=false,rbError='',rbChartMode='plan',rbLast=0;
+let rbCache=null,rbMeta=null,rbBusy=false,rbError='',rbChartMode='',rbLast=0;
 try{rbCache=JSON.parse(localStorage.getItem(RB_CACHE)||'null');rbMeta=rbCache?.meta||null;}catch(_){rbError='連携キャッシュを読めません。既存データを保護して停止しました。';}
 function rbCapture(){return RoutineBridgeCore.clone({items,checks,duties,groups:GROUPS,memos,notes,today,tcats:T_CATS,reminders,daydef:dayDefaults,inv:invItems,invchk:invChecks,invev:invEvents,invtoday:invToday,packing,packtmpl:packTemplates,lifehack,wk:{items:wItems,checks:wChecks,duties:wDuties,groups:wGROUPS}});}
 function rbNative(s){const out={};for(const k of Object.keys(rbCapture()))if(s[k]!==undefined)out[k]=s[k];return RoutineBridgeCore.clone(out);}
@@ -2556,18 +2556,20 @@ function rbActualEditor(record,date){
 function rbActuals(){return Object.entries(today).flatMap(([date,d])=>(d.actuals||[]).map(x=>({...x,date})));}
 function rbTimeline(d){
  if(!rbMeta)return;const key=iso(tCur),wrap=document.createElement('div');wrap.id='rbToday';wrap.className='rb-section';document.getElementById('rbToday')?.remove();
- const controls=document.createElement('div');controls.className='rb-line';for(const [mode,label] of [['plan','予定'],['actual','実績'],['compare','比較']]){const b=rbButton(label,()=>{rbChartMode=mode;tRender();});b.setAttribute('aria-pressed',String(rbChartMode===mode));controls.append(b);}controls.append(rbButton('＋ 実績',()=>rbActualEditor(null,key)));wrap.append(controls);const status=rbText('small','');status.dataset.rbStatus='';wrap.append(status);
+ const actual=rbActuals(),dayActual=actual.filter(x=>x.date===key||(x.date<key&&x.endDate>=key)),mode=rbChartMode||(dayActual.length?'actual':'plan');
+ const controls=document.createElement('div');controls.className='rb-line';for(const [value,label] of [['plan','予定'],['actual','実績'],['compare','比較']]){const b=rbButton(label,()=>{rbChartMode=value;tRender();});b.setAttribute('aria-pressed',String(mode===value));controls.append(b);}controls.append(rbButton('＋ 実績',()=>rbActualEditor(null,key)));wrap.append(controls);const status=rbText('small','');status.dataset.rbStatus='';wrap.append(status);
  const chart=document.getElementById('clockChart');chart.closest('.charts')?.before(wrap);if(!wrap.isConnected)document.getElementById('planList').before(wrap);
- const actual=rbActuals(),a=RoutineBridgeCore.aggregate(actual,key),planned=(d.plan||[]).map(p=>({...p,date:key})),p=RoutineBridgeCore.aggregate(planned,key);
+ const a=RoutineBridgeCore.aggregate(actual,key),planned=(d.plan||[]).map(p=>({...p,date:key})),p=RoutineBridgeCore.aggregate(planned,key);
  {
   const svg=document.getElementById('clockChart');let html=svg.innerHTML;html=html.replace(/<path\b[^>]*><\/path>/g,'').replace(/<path\b[^>]*\/>/g,'');
-  const arcs=(segments,opacity)=>segments.flatMap(x=>x.b-x.a>=1440?[{...x,b:720},{...x,a:720}]:[x]).map(x=>'<g opacity="'+opacity+'"'+(x.estimated?' stroke-dasharray="3 3"':'')+'>'+arcPath(x.a,x.b,x.cat==='overlap'?'#999999':catOf(x.cat).color)+'</g>').join('');
-  if(rbChartMode==='compare')html+='<g transform="translate(100 100) scale(.76) translate(-100 -100)">'+arcs(p.segments,.45)+'</g>';
-  const selected=rbChartMode==='plan'?p:a;html+=arcs(selected.segments,.9);svg.innerHTML=html;const totals=selected.totals,sum=selected.covered;let acc=0,donut='';for(const [cat,n] of Object.entries(totals)){const color=cat==='overlap'?'#999999':catOf(cat).color;donut+=n===sum?donutArc(0,.5,color)+donutArc(.5,1,color):donutArc(acc,acc+n/(sum||1),color);acc+=n/(sum||1);}document.getElementById('totalChart').innerHTML=donut+'<text x="100" y="105" text-anchor="middle" fill="var(--ink)" font-size="13">'+(sum/60).toFixed(1)+'h</text>';
-  document.getElementById('chartLegend').textContent=Object.entries(totals).map(([c,n])=>(c==='overlap'?'重複時間':catOf(c).name)+' '+Math.round(n)+'分').join(' / ')+(rbChartMode==='plan'?' · 予定なし ':' · 未記録 ')+Math.round(selected.unrecorded)+'分'+(selected.estimated?' · 推定を含む':'')+(rbChartMode==='compare'?' · 内側＝予定／外側＝実績':'');
+  const arcs=(segments,opacity)=>segments.flatMap(x=>x.b-x.a>=1440?[{...x,b:720},{...x,a:720}]:[x]).map(x=>'<g opacity="'+(x.estimated?opacity*.58:opacity)+'"'+(x.estimated?' data-estimated="true"':'')+'>'+arcPath(x.a,x.b,x.cat==='overlap'?'#999999':catOf(x.cat).color)+'</g>').join('');
+  if(mode==='compare')html+='<g transform="translate(100 100) scale(.76) translate(-100 -100)">'+arcs(p.segments,.45)+'</g>';
+  const selected=mode==='plan'?p:a;html+=arcs(selected.segments,.9);svg.innerHTML=html;const totals=selected.totals,sum=selected.covered;let acc=0,donut='';for(const [cat,n] of Object.entries(totals)){const color=cat==='overlap'?'#999999':catOf(cat).color;donut+=n===sum?donutArc(0,.5,color)+donutArc(.5,1,color):donutArc(acc,acc+n/(sum||1),color);acc+=n/(sum||1);}document.getElementById('totalChart').innerHTML=donut+'<text x="100" y="105" text-anchor="middle" fill="var(--ink)" font-size="13">'+(sum/60).toFixed(1)+'h</text>';
+  const incomplete=dayActual.filter(x=>x.eventType!=='point'&&(!x.start||!x.end||[x.certainty,x.startCertainty,x.endCertainty].includes('unknown'))).length;
+  document.getElementById('chartLegend').textContent=Object.entries(totals).map(([c,n])=>(c==='overlap'?'重複時間':catOf(c).name)+' '+Math.round(n)+'分').join(' / ')+(mode==='plan'?' · 予定なし ':' · 未記録 ')+Math.round(selected.unrecorded)+'分'+(selected.estimated?' · 薄い色＝推定':'')+(mode!=='plan'&&incomplete?' · 時刻未確定 '+incomplete+'件':'')+(mode==='compare'?' · 内側＝予定／外側＝実績':'');
  }
  const list=document.createElement('div');list.className='rb-section';list.append(rbText('h3','Activity'));
- for(const x of actual.filter(x=>x.date===key||(x.date<key&&x.endDate>=key)).sort((a,b)=>(a.start||'99').localeCompare(b.start||'99'))){const row=rbText('button',(x.start||'時刻未定')+(x.end?'–'+x.end:'')+'　'+x.label+(x.certainty==='estimated'?' · 推定':''));row.className='rb-activity';row.onclick=()=>rbActualEditor(x,x.date);list.append(row);}
+ for(const x of dayActual.sort((a,b)=>(a.start||'99').localeCompare(b.start||'99'))){const estimated=[x.certainty,x.startCertainty,x.endCertainty].includes('estimated'),row=rbText('button',(x.start||'時刻未定')+(x.end?'–'+x.end:'')+'　'+x.label+(estimated?' · 推定':''));row.className='rb-activity';row.onclick=()=>rbActualEditor(x,x.date);list.append(row);}
  if(!list.querySelector('button'))list.append(rbText('small','実績はまだ記録されていません'));document.getElementById('rbActivity')?.remove();list.id='rbActivity';document.getElementById('chartLegend').after(list);rbSharedTodos(list,key,true);
  if(d.review){const details=document.createElement('details');details.append(rbText('summary','Review'));for(const [k,label] of [['ai','AI評価'],['good','良かった点'],['improve','改善点'],['handoff','翌日へ']])if(d.review[k])details.append(rbText('p',label+'：'+d.review[k]));list.append(details);}
  rbStatus();
@@ -4782,7 +4784,7 @@ function installRoutineSwipe(){
 
 installRoutineSwipe();
 new ResizeObserver(entries=>{document.documentElement.style.setProperty('--routine-nav-height',entries[0].target.getBoundingClientRect().height+'px');}).observe(document.getElementById('primaryNav'));
-const APP_VERSION="OS v7.50"; // 双方向連携・実績・繰り返し
+const APP_VERSION="OS v7.51"; // 実績を初期表示・推定時間の区別
 document.getElementById("verLabel").textContent=APP_VERSION;
 document.getElementById("verBar").textContent=APP_VERSION;
 render();

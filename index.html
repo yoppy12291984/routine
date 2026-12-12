@@ -341,6 +341,10 @@
 .wp-panel details.wp-compact-row{margin:0;padding:0;border-top:1px solid var(--line)}.wp-panel details.wp-compact-row:first-of-type{border-top:0}.wp-panel .wp-compact-row>summary{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:start;gap:8px;min-height:36px;padding:8px 0;box-sizing:border-box;list-style:none}.wp-compact-row>summary::-webkit-details-marker{display:none}.wp-compact-row .wp-time{font-size:11px;line-height:20px;overflow-wrap:anywhere}.wp-compact-row>summary .wp-row-title{margin:0;font-size:13px;line-height:20px}.wp-compact-indicators{display:flex;align-items:center;gap:5px;line-height:20px}.wp-compact-mark{font-size:9px;color:var(--accent2);white-space:nowrap}.wp-expand{font-size:11px;color:var(--ink-faint)}.wp-compact-row[open] .wp-expand{transform:rotate(180deg)}.wp-row-detail{padding:0 0 10px 84px}.wp-row-detail .wp-row-actions button{min-height:28px;padding:3px 10px;font-size:11px;line-height:20px;border-radius:6px}.wp-row-detail .lp-link{padding:6px 8px;min-height:28px}.wp-day header{margin-bottom:4px}.wp-panel .wp-load-note{margin:0}.wp-panel .wp-load-note>summary{min-height:28px;font-size:11px;color:var(--ink-dim)}#wpToday{padding:0;border:0;background:transparent;margin:16px 0}#wpToday .wp-from-plan{font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--ink-dim);margin:0 0 6px}.wp-compact-row>summary:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;border-radius:4px}
 
 /* END WEEKLY PLANNER CSS */
+/* BEGIN ROUTINE BRIDGE CSS */
+.rb-small{min-height:32px!important;padding:5px 9px!important;font-size:12px!important;margin:3px;white-space:nowrap}.rb-body{display:flex;flex-direction:column;gap:10px}.rb-body label{display:flex;flex-direction:column;gap:4px}.rb-body label:has(input[type=checkbox]){flex-direction:row}.rb-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0}.rb-line>span{flex:1;min-width:0;font-size:14px}.rb-line input[type=checkbox]{width:21px;height:21px}.rb-section{margin:12px 0;padding:8px 0;border-top:1px solid var(--line)}.rb-section h3{font-size:13px;color:var(--accent2);margin:5px 0}.rb-section small{font-size:11px;color:var(--ink-dim)}.rb-activity{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:13px var(--sans);padding:9px 0}.rb-row{padding:8px 0;border-bottom:1px solid var(--line)}.rb-row summary{font-size:14px;cursor:pointer}.rb-row p{font-size:12px;color:var(--ink-dim)}.rb-body p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.rb-small[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+
+/* END ROUTINE BRIDGE CSS */
 </style>
 
 <div class="syncbar">
@@ -1183,6 +1187,7 @@ async function pull(){
     if(localBusy())return;               // 取得中に操作が入ったら結果は破棄
     if(j&&j.ok&&j.state){
       const s=j.state;
+      if(s._bridge)rbObserve(s,j.bridgeToken);
       const localAdventure=checks[ADV_KEY],remoteAdventure=s.checks?.[ADV_KEY],preferLocal=load(ADV_DIRTY,false);
       const mergedAdventure=AdventureCore.merge(preferLocal?localAdventure:remoteAdventure,preferLocal?remoteAdventure:localAdventure);
       const adventureNeedsSync=!!mergedAdventure&&JSON.stringify(mergedAdventure)!==JSON.stringify(remoteAdventure);
@@ -2300,6 +2305,334 @@ window.addEventListener('online',()=>void wpAutoTick(true));
 window.addEventListener('storage',e=>{if(e.key===WP_AUTO_KEY||e.key===null){try{wpAutoEnabled=localStorage.getItem(WP_AUTO_KEY)!=='off';}catch(_){wpAutoEnabled=false;}wpAutoEpoch++;wpRefresh();}});
 
 /* END WEEKLY PLANNER */
+/* BEGIN ROUTINE BRIDGE */
+/* Shared pure model: native items/checks/today remain the data source. */
+const RoutineBridgeCore=(()=>{
+ 'use strict';
+ const DAY=86400000, TYPES=['rule','todo','plan','actual','meal','health','reflection','occurrence','settings'];
+ const cats=['sleep','meal','rest','bath','workout','work','study','other'],domains=['medicine','investment','health','family','growth','life','other'];
+ const clone=x=>JSON.parse(JSON.stringify(x)), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ const fail=m=>{throw Error(m);};
+ function object(x,keys){if(!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>!keys.includes(k)))fail('invalid_fields');return x;}
+ function str(x,max=500){if(typeof x!=='string'||!x.trim()||x.length>max)fail('invalid_text');return x;}
+ function id(x,max=100){if(typeof x!=='string'||x.length>max||!/^[-A-Za-z0-9_]+$/.test(x)||['__proto__','constructor','prototype'].includes(x))fail('invalid_id');return x;}
+ function date(x){if(typeof x!=='string'||!/^20\d{2}-\d{2}-\d{2}$/.test(x)||!Number.isFinite(Date.parse(x+'T00:00:00Z'))||new Date(x+'T00:00:00Z').toISOString().slice(0,10)!==x)fail('invalid_date');return x;}
+ const ms=d=>Date.parse(date(d)+'T00:00:00Z');
+ const shift=(d,n)=>new Date(ms(d)+n*DAY).toISOString().slice(0,10);
+ const weekday=d=>new Date(ms(d)).getUTCDay();
+ const monday=d=>shift(d,-((weekday(d)+6)%7));
+ const jst=(now=new Date())=>new Date(new Date(now).getTime()+9*3600000).toISOString().slice(0,10);
+ function integer(x,min=0,max=100000){if(!Number.isSafeInteger(x)||x<min||x>max)fail('invalid_integer');return x;}
+ function timestamp(x){if(typeof x!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?(?:Z|[+-]\d\d:\d\d)$/.test(x)||!Number.isFinite(Date.parse(x)))fail('invalid_timestamp');return x;}
+ function canonical(x){if(Array.isArray(x))return '['+x.map(canonical).join(',')+']';if(x&&typeof x==='object')return '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}';return JSON.stringify(x);}
+ function rule(r){
+  object(r,['freq','interval','startDate','endDate','anchor','days','monthDay','ordinal','weekday','month','missing','maxCount']);
+  date(r.startDate);if(r.endDate!=null&&date(r.endDate)<r.startDate)fail('invalid_end');
+  if(!['once','day','week','month','year'].includes(r.freq))fail('invalid_frequency');integer(r.interval??1,1,365);
+  if(r.anchor!=null)date(r.anchor);if(r.freq==='week'){date(r.anchor);if(!Array.isArray(r.days)||!r.days.length||r.days.length>7||new Set(r.days).size!==r.days.length)fail('invalid_weekdays');r.days.forEach(d=>integer(d,0,6));}
+  if(r.freq==='month'||r.freq==='year'){
+   if(r.ordinal!=null){integer(r.ordinal,-1,5);if(![-1,1,2,3,4,5].includes(r.ordinal))fail('invalid_ordinal');integer(r.weekday,0,6);if(r.monthDay!=null)fail('ambiguous_month');}
+   else if(r.monthDay!=='last')integer(r.monthDay,1,31);
+   if(!['skip','last'].includes(r.missing))fail('missing_day_policy_required');
+  }
+  if(r.freq==='year')integer(r.month,1,12);if(r.maxCount!=null)integer(r.maxCount,1,36600);
+  return r;
+ }
+ function rawDue(r,d){
+  if(d<r.startDate||r.endDate&&d>r.endDate)return false;
+  const delta=(ms(d)-ms(r.anchor||r.startDate))/DAY,n=r.interval||1;
+  if(r.freq==='once')return d===r.startDate;
+  if(r.freq==='day')return delta>=0&&delta%n===0;
+  if(r.freq==='week'){const weeks=(ms(monday(d))-ms(monday(r.anchor)))/(7*DAY);return weeks>=0&&weeks%n===0&&r.days.includes(weekday(d));}
+  const [y,m,day]=d.split('-').map(Number),[ay,am]=(r.anchor||r.startDate).split('-').map(Number),last=new Date(Date.UTC(y,m,0)).getUTCDate();
+  if(r.freq==='month'){const months=(y-ay)*12+m-am;if(months<0||months%n)return false;}
+  else if(y<ay||(y-ay)%n||m!==r.month)return false;
+  if(r.ordinal!=null)return weekday(d)===r.weekday&&(r.ordinal===-1?day+7>last:Math.floor((day-1)/7)+1===r.ordinal);
+  return day===(r.monthDay==='last'?last:r.monthDay>last?(r.missing==='last'?last:-1):r.monthDay);
+ }
+ function due(r,d){if(!rawDue(r,d))return false;if(r.maxCount){let count=0;for(let p=r.startDate;p<=d;p=shift(p,1)){if(rawDue(r,p))count++;if(count>r.maxCount)return false;}}return true;}
+ function legacyRule(it){
+  const r={freq:'day',interval:1,startDate:'2000-01-01'};
+  if(it.freq==='once')return {...r,freq:'once',startDate:it.once};
+  if(it.freq==='weekly'||it.freq==='daily')return {...r,freq:'week',anchor:'2000-01-03',days:it.freq==='daily'?[1,2,3,4,5]:it.days};
+  return r;
+ }
+ function legacyDue(it,d){const wd=weekday(d),n=Number(d.slice(8));if(it.freq==='everyday')return true;if(it.freq==='daily')return wd>0&&wd<6;if(it.freq==='weekly')return (it.days||[]).includes(wd);if(it.freq==='once')return it.once===d;if(it.freq==='monthly'){const [a,b]=it.dom||[1,31];return n>=a&&n<=b;}if(it.freq==='yearly'&&it.ymd){const [a,b,c,e]=it.ymd,x=Number(d.slice(5,7))*100+n,l=a*100+b,h=c*100+e;return l<=h?x>=l&&x<=h:x>=l||x<=h;}return false;}
+ function versionAt(it,d){return (it.ruleHistory||[]).filter(v=>v.effectiveFrom<=d).at(-1)||null;}
+ function itemAt(it,d){const v=versionAt(it,d);return v?{...it,...v,ruleHistory:it.ruleHistory}:it;}
+ function itemDue(it,d,state){const v=versionAt(it,d);const ex=state?._bridge?.exceptions?.[it.id+'__'+d];if(ex?.skip)return false;if(v)return v.status==='active'&&(v.legacy?legacyDue(v.legacy,d):due(v.rule,d));return legacyDue(it,d);}
+ function nextDate(it,from,state){for(let i=0;i<3660;i++){const d=shift(from,i);if(itemDue(it,d,state))return d;}return null;}
+ function init(s){
+  s.items=s.items||[];s.checks=s.checks||{};s.today=s.today||{};
+  s._bridge=s._bridge||{version:1,meta:{},receipts:{},exceptions:{},trash:{},settings:{enabled:false,mode:'explicit',categories:['actual','meal','health','reflection'],historyDays:7}};
+  if(s._bridge.version!==1)fail('unsupported_store');s._bridge.exceptions=s.checks.__bridgeOccurrences||s._bridge.exceptions||{};s.checks.__bridgeOccurrences=s._bridge.exceptions;return s;
+ }
+ function day(s,d){date(d);return s.today[d]||(s.today[d]={todo:[],plan:[],meals:[],reflection:''});}
+ function records(s){
+  const out={};function add(type,x,d){if(!x.id)return;const key=type+'/'+x.id;if(own(out,key))fail('duplicate_record_id');out[key]={type,id:x.id,date:d||null,data:clone(x)};}
+  (s.items||[]).filter(x=>!x.cal).forEach(x=>add('rule',x));
+  for(const [d,v] of Object.entries(s.today||{})){if(!/^20\d{2}-\d\d-\d\d$/.test(d))continue;date(d);for(const [type,field] of Object.entries({todo:'todo',plan:'plan',actual:'actuals',meal:'meals',health:'health'}))(v[field]||[]).filter(x=>!x.fromCal).forEach(x=>add(type,x,d));if(v.reflection||v.review)add('reflection',{id:'review-'+d,text:v.reflection||'',...(v.review||{})},d);}
+  for(const [d,checks] of Object.entries(s.checks||{})){if(!/^20\d{2}-\d{2}-\d{2}$/.test(d))continue;for(const it of s.items||[]){if(own(checks,it.id))add('occurrence',{id:it.id+'__'+d,ruleId:it.id,done:!!checks[it.id],skip:!!s._bridge?.exceptions?.[it.id+'__'+d]?.skip},d);}}
+  for(const [key,v] of Object.entries(s._bridge?.exceptions||{})){if(!out['occurrence/'+key])add('occurrence',{id:key,...v,done:!!s.checks?.[v.date]?.[v.ruleId]},v.date);}
+  for(const key of Object.keys(s._bridge?.meta||{})){if(!key.startsWith('occurrence/')||out[key])continue;const rid=key.slice(11,-12),d=key.slice(-10);if(!/^20\d{2}-\d\d-\d\d$/.test(d))continue;if((s.items||[]).some(it=>it.id===rid))add('occurrence',{id:key.slice(11),ruleId:rid,done:!!s.checks?.[d]?.[rid],skip:!!s._bridge?.exceptions?.[key.slice(11)]?.skip},d);}
+  return out;
+ }
+ function refresh(s,now,source='manual'){
+  init(s);const current=records(s),meta=s._bridge.meta;
+  for(const [key,r] of Object.entries(current)){const signature=canonical(r),old=meta[key];if(!old||old.signature!==signature||old.deleted)meta[key]={revision:(old?.revision||0)+1,signature,updatedAt:now,source,deleted:false};}
+  for(const [key,m] of Object.entries(meta))if(!current[key]&&!m.deleted){try{s._bridge.trash[key]=JSON.parse(m.signature);}catch(_){}m.revision++;m.deleted=true;m.updatedAt=now;m.source=source;}
+  return s;
+ }
+ function certainty(v){if(!['exact','approximate','estimated','unknown'].includes(v))fail('invalid_certainty');}
+ function validateData(type,p){
+  if(type==='rule'){object(p,['label','group','domain','rule']);str(p.label,300);id(p.group);if(p.domain&&!domains.includes(p.domain))fail('invalid_domain');rule(p.rule);}
+  else if(type==='todo'){object(p,['text','memo','done','date']);str(p.text,300);if(p.memo!=null&&typeof p.memo!=='string')fail('invalid_memo');if(p.done!==undefined&&typeof p.done!=='boolean')fail('invalid_done');date(p.date);}
+  else if(type==='plan'||type==='actual'){
+   object(p,['label','date','start','end','endDate','cat','domain','certainty','startCertainty','endCertainty','relatedPlanId','eventType','reportedAt']);str(p.label,300);date(p.date);id(p.cat);if(!domains.includes(p.domain))fail('invalid_category');certainty(p.certainty);if(p.startCertainty)certainty(p.startCertainty);if(p.endCertainty)certainty(p.endCertainty);
+   for(const k of ['start','end'])if(p[k]!=null&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(p[k]))fail('invalid_time');if(p.endDate!=null)date(p.endDate);if(p.end&&(!p.start||!p.endDate))fail('missing_start_or_end_date');
+   if(p.endDate&&(p.endDate<p.date||ms(p.endDate)-ms(p.date)>7*DAY))fail('invalid_end_date');if(p.end&&p.endDate===p.date&&p.end<p.start)fail('negative_duration');if(p.relatedPlanId)id(p.relatedPlanId);
+   if(!['interval','point','unknown'].includes(p.eventType))fail('invalid_event_type');if(p.eventType==='point'&&(!p.start||p.end&&p.end!==p.start||p.endDate&&p.endDate!==p.date))fail('invalid_point');if(p.eventType==='unknown'&&(p.start||p.end))fail('unknown_with_time');if(p.reportedAt)timestamp(p.reportedAt);
+  }else if(type==='meal'){
+   object(p,['date','time','name','foods','kcal','basis','calorieKind','nutrients']);date(p.date);str(p.name,100);str(p.foods,3000);if(typeof p.basis!=='string'||p.basis.length>3000)fail('invalid_basis');if(p.kcal!==null&&(typeof p.kcal!=='number'||!Number.isFinite(p.kcal)||p.kcal<0||p.kcal>50000))fail('invalid_kcal');if(!['measured','label','estimated','unknown'].includes(p.calorieKind))fail('invalid_calorie_kind');if(p.time!=null&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.time))fail('invalid_time');if(p.nutrients){object(p.nutrients,['protein','fat','carbohydrate','fiber','salt']);for(const n of Object.values(p.nutrients))if(n!==null&&(typeof n!=='number'||!Number.isFinite(n)||n<0||n>10000))fail('invalid_nutrient');}
+  }else if(type==='health'){
+   object(p,['date','time','metrics','certainty','basis']);date(p.date);certainty(p.certainty);if(p.time!=null&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.time))fail('invalid_time');if(p.basis!=null&&typeof p.basis!=='string')fail('invalid_basis');object(p.metrics,['weight','bodyFat','muscle','waist','sleepHours','sleepQuality','fatigue','condition','symptoms','bowel','bmi','visceralFat','muscleQuality','bodyWater','bmr','pulse']);if(!Object.keys(p.metrics).length)fail('empty_metrics');for(const [k,v] of Object.entries(p.metrics)){if(v===null)continue;if(['sleepQuality','condition','symptoms','bowel'].includes(k)){str(v,1000);}else if(typeof v!=='number'||!Number.isFinite(v)||v<0||v>10000)fail('invalid_measurement');}if(p.metrics.sleepHours>24||p.metrics.bodyFat>100||p.metrics.bodyWater>100)fail('invalid_measurement');
+  }else if(type==='reflection'){object(p,['date','text','ai','good','improve','handoff']);date(p.date);for(const k of ['text','ai','good','improve','handoff'])if(p[k]!=null&&(typeof p[k]!=='string'||p[k].length>5000))fail('invalid_reflection');}
+ }
+ function parse(raw){
+  if(typeof raw!=='string'||raw.length>120000)fail('payload_limit');const x=JSON.parse(raw);object(x,['schemaVersion','kind','deliveryId','createdAt','timezone','operation']);if(x.schemaVersion!==1||!['routine-command','routine-daily'].includes(x.kind)||x.timezone!=='Asia/Tokyo')fail('unsupported_schema');id(x.deliveryId);timestamp(x.createdAt);
+  const o=object(x.operation,['id','target','action','baseRevision','revision','intent','data','effectiveDate','ruleRevision']);id(o.id);object(o.target,['type','id','date']);id(o.target.id,o.target.type==='occurrence'?112:100);if(!TYPES.includes(o.target.type)||o.target.type==='settings')fail('invalid_type');if(o.target.date!=null)date(o.target.date);integer(o.baseRevision);if(o.revision!==o.baseRevision+1)fail('invalid_revision');if(!['explicit','reported','suggestion'].includes(o.intent))fail('invalid_intent');if(!['create','update','complete','reopen','pause','resume','skip','unskip','stop','delete','restore'].includes(o.action))fail('invalid_action');
+  const daily=['plan','actual','meal','health','reflection'].includes(o.target.type);if(x.kind!==(daily?'routine-daily':'routine-command'))fail('wrong_inbox');if(o.effectiveDate)date(o.effectiveDate);if(['create','update'].includes(o.action))validateData(o.target.type,o.data);else if(o.data!==undefined)fail('unexpected_data');return x;
+ }
+ function apply(input,x,now,digest){
+  const s=refresh(clone(input),now),b=s._bridge,o=x.operation,key=o.target.type+'/'+o.target.id,type=o.target.type,action=o.action;
+  const oldReceipt=b.receipts[o.id];if(oldReceipt){if(oldReceipt.digest!==digest||oldReceipt.deliveryId!==x.deliveryId)fail('operation_id_changed');return {state:s,receipt:oldReceipt,repeat:true};}
+  if(Object.values(b.receipts).some(r=>r.deliveryId===x.deliveryId))fail('delivery_id_changed');
+  if(!b.settings.enabled)fail('bridge_disabled');if(o.intent==='suggestion')fail('use_plan_inbox_for_suggestions');
+  if(o.intent==='reported'&&(!['actual','meal','health','reflection'].includes(type)||!b.settings.categories.includes(type)||b.settings.mode==='explicit'))fail('explicit_instruction_required');
+  const current=records(s),old=current[key],meta=b.meta[key],rev=meta?.revision||0;
+  if(rev!==o.baseRevision)fail('revision_conflict');if(meta?.source==='manual'&&o.intent!=='explicit')fail('manual_edit_protected');
+  if(action==='create'&&(old||meta))fail('already_exists');if(!['create','restore'].includes(action)&&!old&&type!=='occurrence')fail('not_found');if(meta?.deleted&&action!=='restore')fail('deleted_record');
+  const today=jst(now);let data=o.data?{...clone(o.data),id:o.target.id}:null;
+  if(['plan','actual'].includes(type)&&data&&!cats.includes(data.cat)&&!(s.tcats||[]).some(c=>c.id===data.cat))fail('invalid_category');
+  if(type==='actual'&&data?.relatedPlanId&&!Object.values(current).some(r=>r.type==='plan'&&r.id===data.relatedPlanId))fail('related_plan_not_found');
+  if(type==='rule'){
+   if(!['create','update','pause','resume','stop','delete','restore'].includes(action))fail('invalid_rule_action');
+   const effective=o.effectiveDate||today;if(action!=='create'&&effective<today)fail('past_rule_change');
+   let it=s.items.find(v=>v.id===o.target.id);
+   if(action==='create'){if(!(s.groups||[]).some(g=>g.id===data.group))fail('unknown_group');it={id:data.id,label:data.label,group:data.group,freq:'everyday',ruleHistory:[]};s.items.push(it);}
+   if(!it)fail('not_found');if(!it.ruleHistory?.length&&action!=='create')it.ruleHistory=[{effectiveFrom:'2000-01-01',label:it.label,group:it.group,domain:it.domain||'other',rule:legacyRule(it),legacy:clone(it),status:'active'}];const prev=versionAt(it,effective)||{label:it.label,group:it.group,domain:'other',rule:legacyRule(it),status:'active'};
+   if(['update','create'].includes(action)&&!(s.groups||[]).some(g=>g.id===data.group))fail('unknown_group');
+   if(action==='restore'&&!['deleted','stopped'].includes(prev.status))fail('not_deleted');
+   const v={effectiveFrom:action==='create'?data.rule.startDate:effective,label:data?.label||prev.label,group:data?.group||prev.group,domain:data?.domain||prev.domain,rule:data?.rule||prev.rule,status:['pause'].includes(action)?'paused':['stop','delete'].includes(action)?(action==='delete'?'deleted':'stopped'):'active'};if(!data&&prev.legacy)v.legacy=clone(prev.legacy);
+   if((it.ruleHistory||[]).some(h=>h.effectiveFrom>v.effectiveFrom))fail('future_rule_version_exists');
+   it.ruleHistory=(it.ruleHistory||[]).filter(h=>h.effectiveFrom!==v.effectiveFrom);it.ruleHistory.push(v);Object.assign(it,{label:v.label,group:v.group,domain:v.domain,freq:({once:'once',day:'everyday',week:'weekly',month:'monthly',year:'yearly'})[v.rule.freq]});
+  }else if(type==='occurrence'){
+   if(!['complete','reopen','skip','unskip'].includes(action))fail('invalid_occurrence_action');const d=date(o.target.date),suffix='__'+d;if(!o.target.id.endsWith(suffix))fail('invalid_occurrence_id');const rid=o.target.id.slice(0,-suffix.length),it=s.items.find(v=>v.id===rid);if(!it||b.meta['rule/'+rid]?.revision!==o.ruleRevision)fail('rule_revision_conflict');
+   if(!itemDue(it,d,{...s,_bridge:{...b,exceptions:{}}})&&!old)fail('not_scheduled');
+   s.checks[d]=s.checks[d]||{};const ex=b.exceptions[o.target.id]||{date:d,ruleId:rid,skip:false};if(action==='complete'||action==='reopen')s.checks[d][rid]=action==='complete';else ex.skip=action==='skip';b.exceptions[o.target.id]=ex;
+  }else{
+   if(!['create','update','delete','restore','complete','reopen'].includes(action))fail('invalid_record_action');if(['complete','reopen'].includes(action)&&type!=='todo')fail('invalid_completion');
+   const field={todo:'todo',plan:'plan',actual:'actuals',meal:'meals',health:'health'}[type];
+   if(action==='restore'){const t=b.trash[key];if(!t||old)fail('not_deleted');data={...clone(t.data),date:t.date};}
+   if(action==='delete'){b.trash[key]=old;}
+   if(type==='reflection'){
+    const d=old?.date||data?.date;if(o.target.id!=='review-'+d)fail('invalid_review_id');const dst=day(s,d);
+    if(action==='delete'){dst.reflection='';delete dst.review;}else{if(data.text!==undefined)dst.reflection=data.text;dst.review={id:o.target.id,ai:data.ai??old?.data.ai??'',good:data.good??old?.data.good??'',improve:data.improve??old?.data.improve??'',handoff:data.handoff??old?.data.handoff??''};}
+   }else if(action==='complete'||action==='reopen'){day(s,old.date)[field].find(v=>v.id===o.target.id).done=action==='complete';}
+   else{
+    if(old){day(s,old.date)[field]=day(s,old.date)[field].filter(v=>v.id!==o.target.id);}
+    if(action!=='delete'){const d=data.date;delete data.date;const dst=day(s,d);dst[field]=dst[field]||[];data.createdAt=old?.data.createdAt||data.createdAt||now;data.updatedAt=now;data.source=o.intent==='reported'?'reported':'chatgpt';if(type==='todo')data.done=data.done??old?.data.done??false;dst[field].push(data);}
+   }
+  }
+  refresh(s,now,'chatgpt');if(!b.meta[key])b.meta[key]={signature:'',deleted:false};b.meta[key].revision=o.revision;b.meta[key].updatedAt=now;b.meta[key].source='chatgpt';
+  const receipt={operationId:o.id,deliveryId:x.deliveryId,digest,target:key,revision:o.revision,status:'applied',at:now};b.receipts[o.id]=receipt;return {state:s,receipt};
+ }
+ function intervals(list,d){const left=ms(d),right=left+DAY;return list.flatMap(x=>{
+  if(x.eventType==='point'||!x.start||!x.end||x.certainty==='unknown'||x.startCertainty==='unknown'||x.endCertainty==='unknown')return [];
+  const sd=x.date||d,ed=x.endDate||(x.end<x.start?shift(sd,1):sd),a=ms(sd)+Number(x.start.slice(0,2))*3600000+Number(x.start.slice(3))*60000,b=ms(ed)+Number(x.end.slice(0,2))*3600000+Number(x.end.slice(3))*60000;
+  if(b<=left||a>=right||b<=a)return [];return [{...x,a:Math.max(a,left)-left,b:Math.min(b,right)-left}];});}
+ function aggregate(list,d){
+  const xs=intervals(list,d),points=[...new Set([0,DAY,...xs.flatMap(x=>[x.a,x.b])])].sort((a,b)=>a-b),totals={},byDomain={},segments=[];let covered=0,overlap=0,estimated=0;
+  for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],active=xs.filter(x=>x.a<b&&x.b>a);if(!active.length)continue;const minutes=(b-a)/60000;covered+=minutes;let cat,domain,est=active.some(x=>x.certainty==='estimated'||x.startCertainty==='estimated'||x.endCertainty==='estimated');if(active.length>1){cat='overlap';domain='overlap';overlap+=minutes;}else{cat=active[0].cat||'other';domain=active[0].domain||'other';}if(est)estimated+=minutes;totals[cat]=(totals[cat]||0)+minutes;byDomain[domain]=(byDomain[domain]||0)+minutes;segments.push({a:a/60000,b:b/60000,cat,estimated:est});}
+  return {totals,byDomain,segments,covered,unrecorded:1440-covered,overlap,estimated};
+ }
+ function merge(base,local,remote,path='',choices=null,conflicts=null){
+  const same=(a,b)=>canonical(a)===canonical(b);if(same(local,base))return remote;if(same(remote,base)||same(local,remote))return local;
+  if(base&&local&&remote&&typeof base==='object'&&typeof local==='object'&&typeof remote==='object'){
+   if([base,local,remote].every(Array.isArray)&&[base,local,remote].every(a=>a.every(x=>x&&typeof x.id==='string')&&new Set(a.map(x=>x.id)).size===a.length)){
+    const toMap=a=>Object.fromEntries(a.map(x=>[x.id,x])),merged=merge(toMap(base),toMap(local),toMap(remote),path,choices,conflicts);return [...new Set([...remote,...local].map(x=>x.id))].filter(k=>own(merged,k)).map(k=>merged[k]);
+   }
+   if(![base,local,remote].some(Array.isArray)){const out={};for(const key of new Set([...Object.keys(base),...Object.keys(local),...Object.keys(remote)])){if(['__proto__','constructor','prototype'].includes(key))fail('unsafe_key');const value=merge(base[key],local[key],remote[key],path+'/'+key,choices,conflicts);if(value!==undefined)out[key]=value;}return out;}
+  }if(choices&&own(choices,path))return choices[path]==='local'?local:remote;if(conflicts){conflicts.push({path,local,remote});return local;}fail('sync_conflict:'+path);
+ }
+ return {clone,canonical,date,shift,monday,jst,id,rule,due,itemDue,itemAt,nextDate,init,records,refresh,parse,apply,aggregate,intervals,validateData,merge};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=RoutineBridgeCore;
+
+/* Compact bridge UI and durable, revision-checked native-state synchronization. */
+const RB_CACHE='routine_bridge_cache_v1',RB_BACKUP='routine_bridge_backup_v1';
+let rbCache=null,rbMeta=null,rbBusy=false,rbError='',rbChartMode='plan',rbLast=0;
+try{rbCache=JSON.parse(localStorage.getItem(RB_CACHE)||'null');rbMeta=rbCache?.meta||null;}catch(_){rbError='連携キャッシュを読めません。既存データを保護して停止しました。';}
+function rbCapture(){return RoutineBridgeCore.clone({items,checks,duties,groups:GROUPS,memos,notes,today,tcats:T_CATS,reminders,daydef:dayDefaults,inv:invItems,invchk:invChecks,invev:invEvents,invtoday:invToday,packing,packtmpl:packTemplates,lifehack,wk:{items:wItems,checks:wChecks,duties:wDuties,groups:wGROUPS}});}
+function rbNative(s){const out={};for(const k of Object.keys(rbCapture()))if(s[k]!==undefined)out[k]=s[k];return RoutineBridgeCore.clone(out);}
+function rbCurrent(){return RoutineBridgeCore.init({...rbCapture(),_bridge:rbMeta?RoutineBridgeCore.clone(rbMeta):undefined});}
+function rbPersist(){localStorage.setItem(RB_CACHE,JSON.stringify(rbCache));}
+function rbInstall(s){
+ const map={items:[K_ITEMS,v=>items=v],checks:[K_CHECKS,v=>checks=v],duties:[K_DUTY,v=>duties=v],groups:[K_GROUPS,v=>GROUPS=v],memos:[K_MEMOS,v=>memos=v],notes:[K_NOTES,v=>notes=v],today:[K_TODAY,v=>today=v],tcats:['routine_tcats_v1',v=>T_CATS=v],reminders:[K_REMIND,v=>reminders=v],daydef:[K_DAYDEF,v=>dayDefaults=v],inv:[K_INV,v=>invItems=v],invchk:[K_INVCHK,v=>invChecks=v],invev:[K_INVEV,v=>invEvents=v],invtoday:[K_INVTODAY,v=>invToday=v],packing:[K_PACK,v=>packing=v],packtmpl:[K_PACKTMPL,v=>packTemplates=v],lifehack:[K_LIFE,v=>lifehack=v]};
+ // One durable recovery envelope precedes the legacy multi-key cache writes.
+ rbCache=rbCache||{};rbCache.local=RoutineBridgeCore.clone(s);rbCache.meta=rbMeta;rbPersist();
+ for(const [k,[storage,assign]] of Object.entries(map))if(s[k]!==undefined){localStorage.setItem(storage,JSON.stringify(s[k]));assign(s[k]);}
+ if(s.wk){for(const [k,storage,assign] of [['items',WK_ITEMS,v=>wItems=v],['checks',WK_CHECKS,v=>wChecks=v],['duties',WK_DUTY,v=>wDuties=v],['groups',WK_GROUPS,v=>wGROUPS=v]])if(s.wk[k]!==undefined){localStorage.setItem(storage,JSON.stringify(s.wk[k]));assign(s.wk[k]);}}
+}
+function rbObserve(s,token){if(!s._bridge)return;rbMeta=s._bridge;rbCache={base:rbNative(s),token:token||null,meta:rbMeta,local:rbNative(s),dirty:false};rbPersist();}
+function rbChanged(){if(!rbMeta)return;rbCache=rbCache||{};rbCache.local=rbCapture();rbCache.meta=rbMeta;rbCache.dirty=true;try{rbPersist();}catch(e){rbError='保存容量不足です。変更をバックアップしてください。';setSync('err',rbError);throw e;}}
+async function rbRequest(action,body){
+ if(!gasUrl)throw Error('同期先が未設定です');const url=new URL(gasUrl);url.searchParams.set('bridge',action);url.searchParams.set('v',Date.now());
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);try{const r=await fetch(url.href,body?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:controller.signal}:{method:'GET',cache:'no-store',signal:controller.signal});const j=await r.json();if(j?.format!=='routine-bridge-v1')throw Error('GASの連携更新が必要です');if(!j.ok)throw Error(j.error||'同期失敗');return j;}finally{clearTimeout(timer);}
+}
+async function rbSync(process=true){
+ if(rbBusy||!gasUrl)return false;rbBusy=true;setSync('busy','連携中…');
+ try{
+  let remote=await rbRequest('status');if(Array.isArray(remote.calendar))calItems=remote.calendar;let local=rbCapture();
+  if(rbCache?.dirty||pendingPush){
+   if(!rbCache?.base)throw Error('初回同期前の変更があります。バックアップしてから同期してください。');
+   const merged=RoutineBridgeCore.merge(rbCache.base,local,rbNative(remote.state));
+   localStorage.setItem(RB_BACKUP,JSON.stringify({at:new Date().toISOString(),local,base:rbCache.base}));
+   const sent=local;remote=await rbRequest('commit',{kind:'bridge-commit',base:remote.token,state:merged});
+   // Edits made while awaiting the response are merged, never silently dropped.
+   const after=rbCapture(),mergedAfter=RoutineBridgeCore.merge(sent,after,rbNative(remote.state));
+   const dirty=RoutineBridgeCore.canonical(mergedAfter)!==RoutineBridgeCore.canonical(rbNative(remote.state));
+   rbObserve(remote.state,remote.token);rbInstall(mergedAfter);rbCache.dirty=dirty;pendingPush=dirty;rbPersist();
+   if(dirty){setSync('busy','追加の編集を保存待ち');return false;}
+  }else{rbObserve(remote.state,remote.token);rbInstall(rbNative(remote.state));}
+  if(process&&rbMeta?.settings.enabled&&!document.hidden&&!document.querySelector('dialog[open]')){
+   const expected=RoutineBridgeCore.canonical(rbCapture());remote=await rbRequest('process',{planning:rbPlanningContext()});
+   if(expected!==RoutineBridgeCore.canonical(rbCapture())||rbCache.dirty){rbError='操作中のため受信結果は次回同期で確認します';return false;}
+   rbObserve(remote.state,remote.token);rbInstall(rbNative(remote.state));
+  }
+  pendingPush=false;rbCache.dirty=false;rbCache.local=rbCapture();rbPersist();rbLast=Date.now();rbError='';setSync('ok','同期済み '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}));rbRefresh();wpAutoSynced(gasUrl);return true;
+ }catch(e){rbError=String(e.message||e);setSync('err','連携の確認が必要');return false;}
+ finally{rbBusy=false;pushing=false;rbStatus();}
+}
+function rbRefresh(){render();if(document.getElementById('viewToday').style.display!=='none')tRender();if(document.getElementById('viewNutrition').style.display!=='none')renderNutrition();}
+function rbStatus(){document.querySelectorAll('[data-rb-status]').forEach(e=>e.textContent=rbError||(rbCache?.dirty?'端末の変更を送信待ち':rbLast?'最終同期 '+new Date(rbLast).toLocaleString('ja-JP'):'連携待ち'));}
+function rbPlanningContext(){return {at:new Date().toISOString(),scope:'this-device',weeks:Object.fromEntries(Object.entries(wpStore.weeks||{}).map(([k,v])=>[k,{planId:v.planId,importRevision:v.importRevision,entries:v.entries}])),periods:Object.fromEntries(Object.entries(PeriodPlannerCore.plans(wpStore)).map(([k,v])=>[k,{planId:v.planId,importRevision:v.importRevision,entries:v.entries}]))};}
+function rbButton(text,fn){const b=document.createElement('button');b.type='button';b.className='btn-ghost rb-small';b.textContent=text;b.onclick=fn;return b;}
+function rbText(tag,text){const e=document.createElement(tag);e.textContent=text;return e;}
+function rbDialog(title){let d=document.getElementById('rbDialog');if(!d){d=document.createElement('dialog');d.id='rbDialog';d.className='wp-modal';document.body.append(d);}d.replaceChildren();const body=document.createElement('div');body.className='wp-modal-body rb-body';body.append(rbText('h2',title));d.append(body);body.append(rbButton('閉じる',()=>d.close()));d.showModal();return {d,body};}
+function rbField(body,label,type,value,options){const row=document.createElement('label');row.textContent=label;const input=document.createElement(options?'select':type==='textarea'?'textarea':'input');if(options)for(const [key,text] of Object.entries(options)){const o=document.createElement('option');o.value=key;o.textContent=text;input.append(o);}else if(type!=='textarea')input.type=type;input.value=value??'';row.append(input);body.append(row);return input;}
+function rbDownload(name,value){const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function rbLocal(type,targetId,action,data,opts={}){
+ try{
+  const now=new Date().toISOString(),s=RoutineBridgeCore.refresh(rbCurrent(),now),key=type+'/'+targetId,base=s._bridge.meta[key]?.revision||0;
+  const x={schemaVersion:1,kind:['plan','actual','meal','health','reflection'].includes(type)?'routine-daily':'routine-command',deliveryId:'manual-'+crypto.randomUUID(),createdAt:now,timezone:'Asia/Tokyo',operation:{id:'manual-'+crypto.randomUUID(),target:{type,id:targetId,...(opts.date?{date:opts.date}:{})},action,intent:'explicit',baseRevision:base,revision:base+1,...(data?{data}:{}),...opts}};
+  delete x.operation.date;const enabled=s._bridge.settings.enabled;s._bridge.settings.enabled=true;
+  RoutineBridgeCore.parse(JSON.stringify(x));const result=RoutineBridgeCore.apply(s,x,now,x.deliveryId);result.state._bridge.settings.enabled=enabled;
+  // UI changes are saved by native CAS sync; no separate AI delivery receipt is invented.
+  delete result.state._bridge.receipts[x.operation.id];for(const m of Object.values(result.state._bridge.meta))if(m.updatedAt===now)m.source='manual';
+  rbMeta=result.state._bridge;localStorage.setItem(RB_BACKUP,JSON.stringify({at:now,local:rbCapture()}));rbInstall(rbNative(result.state));rbChanged();pushSoon();rbRefresh();return true;
+ }catch(e){alert('保存できませんでした：'+e.message);return false;}
+}
+function rbRuleEditor(it){
+ const {d,body}=rbDialog(it?'繰り返しを編集':'ToDoを追加'),now=RoutineBridgeCore.jst(),current=it?RoutineBridgeCore.itemAt(it,now):null,r=current?.rule||{freq:'day',startDate:now,interval:1},label=rbField(body,'内容','text',current?.label),group=rbField(body,'分類','',current?.group||GROUPS[0]?.id,Object.fromEntries(GROUPS.map(g=>[g.id,g.name]))),freq=rbField(body,'繰り返し','',r.freq,{once:'この日だけ',day:'N日ごと（1＝毎日）',week:'N週間ごと・曜日指定',month:'毎月',year:'毎年'}),interval=rbField(body,'間隔','number',r.interval||1),start=rbField(body,'開始日','date',r.startDate),end=rbField(body,'終了日（任意）','date',r.endDate),anchor=rbField(body,'基準日（隔週・N週）','date',r.anchor||r.startDate),days=rbField(body,'曜日：日0・月1〜土6（例 1,3,5）','text',(r.days||[1,2,3,4,5]).join(',')),monthDay=rbField(body,'毎月の日／月末はlast','text',r.monthDay||1),ordinal=rbField(body,'第N曜日（任意、最終は-1）','number',r.ordinal),wd=rbField(body,'第N曜日の曜日（0〜6）','number',r.weekday??1),month=rbField(body,'毎年の月','number',r.month||1),missing=rbField(body,'指定日がない月','',r.missing||'skip',{skip:'スキップ',last:'月末に実行'}),count=rbField(body,'最大回数（任意）','number',r.maxCount);
+ if(it)body.append(rbText('p','変更は今日以降に適用します。過去の履歴は保持します。'));
+ body.append(rbButton('保存',()=>{const rule={freq:freq.value,interval:+interval.value,startDate:start.value};if(end.value)rule.endDate=end.value;if(count.value)rule.maxCount=+count.value;if(freq.value==='week'){rule.anchor=anchor.value;rule.days=days.value.split(',').map(x=>+x.trim());}if(['month','year'].includes(freq.value)){rule.missing=missing.value;if(ordinal.value){rule.ordinal=+ordinal.value;rule.weekday=+wd.value;}else rule.monthDay=monthDay.value==='last'?'last':+monthDay.value;}if(freq.value==='year')rule.month=+month.value;if(rbLocal('rule',it?.id||'rule-'+crypto.randomUUID(),it?'update':'create',{label:label.value,group:group.value,domain:current?.domain||'other',rule},{effectiveDate:now}))d.close();}));
+}
+function rbRules(){const {body}=rbDialog('ToDo・繰り返し');body.append(rbButton('＋ ToDo',()=>{document.getElementById('rbDialog').close();rbRuleEditor();}));const state=rbCurrent(),date=RoutineBridgeCore.jst();for(const it of items){const v=RoutineBridgeCore.itemAt(it,date),row=document.createElement('details');row.className='rb-row';row.append(rbText('summary',v.label+' · '+(v.status||'active')));const next=RoutineBridgeCore.nextDate(it,date,state);row.append(rbText('p','次回 '+(next||'なし')+(v.rule?' · '+v.rule.startDate+'〜'+(v.rule.endDate||'期限なし'):'')));row.append(rbButton('編集',()=>{document.getElementById('rbDialog').close();rbRuleEditor(it);}));for(const [action,label] of [['pause','一時停止'],['resume','再開'],['stop','今後停止'],['delete','削除'],['restore','復元']])row.append(rbButton(label,()=>{if(rbLocal('rule',it.id,action,undefined,{effectiveDate:date})){document.getElementById('rbDialog').close();rbRules();}}));body.append(row);}}
+function rbOccurrence(it,date,action){const s=RoutineBridgeCore.refresh(rbCurrent(),new Date().toISOString());return rbLocal('occurrence',it.id+'__'+date,action,undefined,{date,ruleRevision:s._bridge.meta['rule/'+it.id]?.revision||0});}
+function rbSharedTodos(host,date,includeRules){
+ const box=document.createElement('div');box.className='rb-shared';
+ if(includeRules)for(const it of items.filter(x=>RoutineBridgeCore.itemDue(x,date,rbCurrent()))){const row=document.createElement('div');row.className='rb-line';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!checks[date]?.[it.id];cb.setAttribute('aria-label',it.label);cb.onchange=()=>rbOccurrence(it,date,cb.checked?'complete':'reopen');row.append(cb,rbText('span',RoutineBridgeCore.itemAt(it,date).label),rbButton('休む',()=>rbOccurrence(it,date,'skip')));box.append(row);}
+ if(!includeRules)for(const t of today[date]?.todo||[]){const row=document.createElement('div');row.className='rb-line';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!t.done;cb.onchange=()=>{t.done=cb.checked;tSave();rbRefresh();};row.append(cb,rbText('span',t.text));box.append(row);}
+ host.append(box);
+}
+function rbActualEditor(record,date){
+ const {d,body}=rbDialog(record?'実績を編集':'行動を記録'),label=rbField(body,'行動','text',record?.label),dateField=rbField(body,'日付','date',date),start=rbField(body,'開始（未確定は空欄）','time',record?.start),end=rbField(body,'終了（未確定は空欄）','time',record?.end),endDate=rbField(body,'終了日','date',record?.endDate||date),event=rbField(body,'種類','',record?.eventType||'interval',{interval:'行動・時間帯',point:'起床・到着などの時点',unknown:'時刻未確定'}),certainty=rbField(body,'時刻の確実性','',record?.certainty||'exact',{exact:'本人の明示',approximate:'本人の概算',estimated:'AI推定',unknown:'不明'}),cat=rbField(body,'カテゴリー','',record?.cat||'other',Object.fromEntries(T_CATS.map(c=>[c.id,c.name]))),domain=rbField(body,'分野','',record?.domain||'other',WeeklyPlannerCore.DOMAINS);
+ body.append(rbButton('保存',()=>{const p={label:label.value,date:dateField.value,start:start.value||null,end:end.value||null,endDate:end.value?endDate.value:null,cat:cat.value,domain:domain.value,eventType:event.value,certainty:certainty.value,reportedAt:new Date().toISOString()};if(rbLocal('actual',record?.id||'actual-'+crypto.randomUUID(),record?'update':'create',p))d.close();}));
+ if(record)body.append(rbButton('削除',()=>{if(rbLocal('actual',record.id,'delete'))d.close();}));
+}
+function rbActuals(){return Object.entries(today).flatMap(([date,d])=>(d.actuals||[]).map(x=>({...x,date})));}
+function rbTimeline(d){
+ if(!rbMeta)return;const key=iso(tCur),wrap=document.createElement('div');wrap.id='rbToday';wrap.className='rb-section';document.getElementById('rbToday')?.remove();
+ const controls=document.createElement('div');controls.className='rb-line';for(const [mode,label] of [['plan','予定'],['actual','実績'],['compare','比較']]){const b=rbButton(label,()=>{rbChartMode=mode;tRender();});b.setAttribute('aria-pressed',String(rbChartMode===mode));controls.append(b);}controls.append(rbButton('＋ 実績',()=>rbActualEditor(null,key)));wrap.append(controls);const status=rbText('small','');status.dataset.rbStatus='';wrap.append(status);
+ const chart=document.getElementById('clockChart');chart.closest('.charts')?.before(wrap);if(!wrap.isConnected)document.getElementById('planList').before(wrap);
+ const actual=rbActuals(),a=RoutineBridgeCore.aggregate(actual,key),planned=(d.plan||[]).map(p=>({...p,date:key})),p=RoutineBridgeCore.aggregate(planned,key);
+ {
+  const svg=document.getElementById('clockChart');let html=svg.innerHTML;html=html.replace(/<path\b[^>]*><\/path>/g,'').replace(/<path\b[^>]*\/>/g,'');
+  const arcs=(segments,opacity)=>segments.flatMap(x=>x.b-x.a>=1440?[{...x,b:720},{...x,a:720}]:[x]).map(x=>'<g opacity="'+opacity+'"'+(x.estimated?' stroke-dasharray="3 3"':'')+'>'+arcPath(x.a,x.b,x.cat==='overlap'?'#999999':catOf(x.cat).color)+'</g>').join('');
+  if(rbChartMode==='compare')html+='<g transform="translate(100 100) scale(.76) translate(-100 -100)">'+arcs(p.segments,.45)+'</g>';
+  const selected=rbChartMode==='plan'?p:a;html+=arcs(selected.segments,.9);svg.innerHTML=html;const totals=selected.totals,sum=selected.covered;let acc=0,donut='';for(const [cat,n] of Object.entries(totals)){const color=cat==='overlap'?'#999999':catOf(cat).color;donut+=n===sum?donutArc(0,.5,color)+donutArc(.5,1,color):donutArc(acc,acc+n/(sum||1),color);acc+=n/(sum||1);}document.getElementById('totalChart').innerHTML=donut+'<text x="100" y="105" text-anchor="middle" fill="var(--ink)" font-size="13">'+(sum/60).toFixed(1)+'h</text>';
+  document.getElementById('chartLegend').textContent=Object.entries(totals).map(([c,n])=>(c==='overlap'?'重複時間':catOf(c).name)+' '+Math.round(n)+'分').join(' / ')+(rbChartMode==='plan'?' · 予定なし ':' · 未記録 ')+Math.round(selected.unrecorded)+'分'+(selected.estimated?' · 推定を含む':'')+(rbChartMode==='compare'?' · 内側＝予定／外側＝実績':'');
+ }
+ const list=document.createElement('div');list.className='rb-section';list.append(rbText('h3','Activity'));
+ for(const x of actual.filter(x=>x.date===key||(x.date<key&&x.endDate>=key)).sort((a,b)=>(a.start||'99').localeCompare(b.start||'99'))){const row=rbText('button',(x.start||'時刻未定')+(x.end?'–'+x.end:'')+'　'+x.label+(x.certainty==='estimated'?' · 推定':''));row.className='rb-activity';row.onclick=()=>rbActualEditor(x,x.date);list.append(row);}
+ if(!list.querySelector('button'))list.append(rbText('small','実績はまだ記録されていません'));document.getElementById('rbActivity')?.remove();list.id='rbActivity';document.getElementById('chartLegend').after(list);rbSharedTodos(list,key,true);
+ if(d.review){const details=document.createElement('details');details.append(rbText('summary','Review'));for(const [k,label] of [['ai','AI評価'],['good','良かった点'],['improve','改善点'],['handoff','翌日へ']])if(d.review[k])details.append(rbText('p',label+'：'+d.review[k]));list.append(details);}
+ rbStatus();
+}
+function rbHealthEditor(record,date){const {d,body}=rbDialog('健康記録'),dt=rbField(body,'日付','date',date),fields={};const labels={weight:'体重 kg',bodyFat:'体脂肪 %',muscle:'筋肉量 kg',waist:'腹囲 cm',sleepHours:'睡眠時間 h',fatigue:'疲労度',sleepQuality:'睡眠の質',condition:'体調',symptoms:'症状',bowel:'排便'};for(const [key,label] of Object.entries(labels))fields[key]=rbField(body,label,['sleepQuality','condition','symptoms','bowel'].includes(key)?'text':'number',record?.metrics?.[key]);body.append(rbButton('保存',()=>{const metrics={...(record?.metrics||{})};for(const [key,input] of Object.entries(fields)){if(input.value==='')delete metrics[key];else metrics[key]=input.type==='number'?Number(input.value):input.value;}if(rbLocal('health',record?.id||'health-'+crypto.randomUUID(),record?'update':'create',{date:dt.value,metrics,certainty:record?.certainty||'exact',basis:record?.basis||'本人の入力'}))d.close();}));if(record)body.append(rbButton('削除',()=>{if(rbLocal('health',record.id,'delete'))d.close();}));}
+function rbHealth(){if(!rbMeta)return;document.getElementById('rbHealth')?.remove();const box=document.createElement('section');box.id='rbHealth';box.className='rb-section';box.append(rbText('h3','Health'),rbButton('＋ 記録',()=>rbHealthEditor(null,nutritionDate)));for(const x of today[nutritionDate]?.health||[]){const row=rbButton(Object.entries(x.metrics).filter(([,v])=>v!==null).map(([k,v])=>k+': '+v).join(' / '),()=>rbHealthEditor(x,nutritionDate));box.append(row);}box.append(rbButton('週間・月間の記録',rbInsights));document.getElementById('viewNutrition').append(box);}
+function rbInsights(){
+ const {body}=rbDialog('記録の集計'),from=rbField(body,'開始','date',RoutineBridgeCore.shift(RoutineBridgeCore.jst(),-30)),to=rbField(body,'終了','date',RoutineBridgeCore.jst()),out=document.createElement('div');
+ body.append(rbButton('集計',()=>{try{
+  RoutineBridgeCore.date(from.value);RoutineBridgeCore.date(to.value);if(to.value<from.value||Date.parse(to.value)-Date.parse(from.value)>366*86400000)throw Error('期間は366日以内です');out.replaceChildren();
+  const totals={},categories={},health=[],meals=[],state=rbCurrent(),actuals=rbActuals(),habit={};let recorded=0,overlap=0,estimated=0,exercise=0;
+  for(let d=from.value;d<=to.value;d=RoutineBridgeCore.shift(d,1)){
+   const a=RoutineBridgeCore.aggregate(actuals,d);if(a.covered)recorded++;if(a.totals.workout)exercise++;overlap+=a.overlap;estimated+=a.estimated;
+   for(const [k,n] of Object.entries(a.byDomain))totals[k]=(totals[k]||0)+n;for(const [k,n] of Object.entries(a.totals))categories[k]=(categories[k]||0)+n;
+   for(const x of today[d]?.health||[])health.push({date:d,...x.metrics});meals.push(...today[d]?.meals||[]);
+   for(const it of items){const key=it.id,h=habit[key]||(habit[key]={label:RoutineBridgeCore.itemAt(it,to.value).label,done:0,scheduled:0,skip:0});if(RoutineBridgeCore.itemDue(it,d,state))h.scheduled++;if(checks[d]?.[it.id])h.done++;if(state._bridge.exceptions[it.id+'__'+d]?.skip)h.skip++;}
+  }
+  out.append(rbText('p','実績時間の記録 '+recorded+'日 · 運動 '+exercise+'日 · 重複 '+Math.round(overlap)+'分 · 推定を含む '+Math.round(estimated)+'分'));
+  for(const [k,n] of Object.entries(totals))out.append(rbText('p',(WeeklyPlannerCore.DOMAINS[k]||k)+' '+(n/60).toFixed(1)+'時間'));
+  const byCategory=document.createElement('details');byCategory.append(rbText('summary','活動別の時間'));for(const [k,n] of Object.entries(categories))byCategory.append(rbText('p',(k==='overlap'?'重複':catOf(k).name)+' '+(n/60).toFixed(1)+'時間'));out.append(byCategory);
+  out.append(rbText('p','食事 '+nutritionTotalText(nutritionStats(meals))));
+  for(const [k,label] of Object.entries({weight:'体重 kg',waist:'腹囲 cm',bodyFat:'体脂肪 %',muscle:'筋肉量 kg',sleepHours:'睡眠時間 h'})){
+   const xs=health.filter(x=>typeof x[k]==='number');out.append(rbText('p',label+': '+(xs.length?xs[0][k]+' → '+xs.at(-1)[k]+'（'+xs.length+'記録）':'未記録')));
+   if(xs.length>1){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 300 72');svg.setAttribute('role','img');svg.setAttribute('aria-label',label+'の記録された値の推移');const lo=Math.min(...xs.map(x=>x[k])),hi=Math.max(...xs.map(x=>x[k])),span=Math.max(1,Date.parse(to.value)-Date.parse(from.value)),line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('points',xs.map(x=>(8+284*(Date.parse(x.date)-Date.parse(from.value))/span)+','+(60-48*(x[k]-lo)/(hi-lo||1))).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','var(--accent2)');line.setAttribute('stroke-width','2');svg.append(line);out.append(svg);}
+   if(xs.length){const detail=document.createElement('details');detail.append(rbText('summary','測定値'));xs.forEach(x=>detail.append(rbText('p',x.date+' '+x[k])));out.append(detail);}
+  }
+  const habits=document.createElement('details');habits.append(rbText('summary','習慣の記録'));for(const h of Object.values(habit).filter(h=>h.scheduled||h.done||h.skip))habits.append(rbText('p',h.label+'：完了記録 '+h.done+'回 · 対象日 '+h.scheduled+'日 · スキップ '+h.skip+'日'));out.append(habits,rbText('small','未記録は0として補完しません。推移線は記録点を結んだものです。重複時間は分野別に配分せず別枠です。チェックなしは未実施と断定しません。'));
+ }catch(e){out.textContent=e.message;}}),out);
+}
+function rbSettings(){
+ const {d,body}=rbDialog('ChatGPT連携'),cfg=rbMeta?.settings||{enabled:false,mode:'explicit',categories:['actual','meal','health','reflection'],historyDays:7};
+ const status=rbText('p','');status.dataset.rbStatus='';body.append(status);
+ if(rbError.startsWith('sync_conflict'))body.append(rbButton('同期の競合を確認',()=>{d.close();void rbResolveConflict();}));
+ body.append(rbText('small','有効化後は、ほかの端末も最新版を再読み込みしてください。旧版からの保存を停止し、既存データを保護します。'));
+ body.append(rbButton('初回接続・有効化',async()=>{try{d.close();localStorage.setItem(RB_BACKUP,JSON.stringify({at:new Date().toISOString(),local:rbCapture()}));if(pendingPush||rbCache?.dirty){await push();if(pendingPush||rbCache?.dirty)throw Error('端末の変更が未送信です。同期を完了してから有効化してください');}await rbRequest('enable');if(!await rbSync())throw Error(rbError);rbSettings();}catch(e){rbError=e.message;rbSettings();}}));
+ const enabled=rbField(body,'連携','',String(cfg.enabled),{true:'有効',false:'停止'}),mode=rbField(body,'記録モード','',cfg.mode,{explicit:'登録指示がある場合',reported:'明確な実績報告を記録',batch:'まとめて記録'}),history=rbField(body,'AIに公開する過去の範囲','',String(cfg.historyDays),{7:'7日',31:'31日',93:'93日',366:'366日'}),cats={};
+ for(const [key,label] of Object.entries({actual:'行動',meal:'食事',health:'健康',reflection:'振り返り'})){const l=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.checked=cfg.categories.includes(key);l.append(cb,document.createTextNode(label));body.append(l);cats[key]=cb;}
+ body.append(rbText('small','この設定だけで他の会話は監視しません。ChatGPT側の指示・接続ツールも必要です。'));
+ body.append(rbButton('設定を保存',async()=>{try{d.close();if(!await rbSync(false))throw Error(rbError);const res=await rbRequest('settings',{base:rbCache.token,settings:{enabled:enabled.value==='true',mode:mode.value,categories:Object.keys(cats).filter(k=>cats[k].checked),historyDays:+history.value}});rbObserve(res.state,res.token);rbSettings();}catch(e){rbError=e.message;rbSettings();}}),rbButton('同期',async()=>{d.close();await rbSync();rbSettings();}),rbButton('バックアップ',()=>rbDownload('routine-backup.json',{at:new Date().toISOString(),state:rbCurrent(),planning:wpStore,cache:rbCache})),rbButton('繰り返し一覧',()=>{d.close();rbRules();}));
+ for(const r of Object.values(rbMeta?.errors||{}))body.append(rbText('p',(r.status==='conflict'?'競合':'エラー')+'：'+r.deliveryId+' · '+r.detail));
+ const deleted=Object.entries(rbMeta?.meta||{}).filter(([,m])=>m.deleted);if(deleted.length){const list=document.createElement('details');list.append(rbText('summary','削除済みを復元'));for(const [key] of deleted){const [type,id]=key.split('/');list.append(rbButton(rbMeta.trash?.[key]?.data?.label||rbMeta.trash?.[key]?.data?.name||key,()=>{if(rbLocal(type,id,'restore')){d.close();rbSettings();}}));}body.append(list);}rbStatus();
+}
+async function rbResolveConflict(){try{
+ const remote=await rbRequest('status'),base=RoutineBridgeCore.clone(rbCache.base),local=rbCapture(),list=[];RoutineBridgeCore.merge(base,local,rbNative(remote.state),'',null,list);
+ const {d,body}=rbDialog('変更内容を選択'),selectors={};for(const c of list){const section=document.createElement('section');section.append(rbText('p',c.path),rbText('p','端末：'+JSON.stringify(c.local)),rbText('p','クラウド：'+JSON.stringify(c.remote)));selectors[c.path]=rbField(section,'残す内容','','',{ '':'選択してください',local:'端末の変更',remote:'クラウドの変更'});body.append(section);}
+ body.append(rbButton('選択して保存',async()=>{try{if(Object.values(selectors).some(s=>!s.value))throw Error('すべての競合で残す内容を選んでください');if(RoutineBridgeCore.canonical(local)!==RoutineBridgeCore.canonical(rbCapture()))throw Error('確認中に変更されました。開き直してください');const merged=RoutineBridgeCore.merge(base,local,rbNative(remote.state),'',Object.fromEntries(Object.entries(selectors).map(([k,v])=>[k,v.value])));localStorage.setItem(RB_BACKUP,JSON.stringify({at:new Date().toISOString(),base,local,remote:remote.state}));const result=await rbRequest('commit',{kind:'bridge-commit',base:remote.token,state:merged});const after=rbCapture(),next=RoutineBridgeCore.merge(local,after,rbNative(result.state));rbObserve(result.state,result.token);rbInstall(next);pendingPush=RoutineBridgeCore.canonical(next)!==RoutineBridgeCore.canonical(rbNative(result.state));rbCache.dirty=pendingPush;rbPersist();rbError='';d.close();rbRefresh();}catch(e){alert(e.message);}}));
+ }catch(e){alert('競合を確認できません：'+e.message);}}
+function rbBoot(){
+ if(rbCache?.dirty&&rbCache.local){try{rbMeta=rbCache.meta;rbInstall(rbCache.local);pendingPush=true;}catch(e){rbError=e.message;}}
+ const originalPush=push,originalPull=pull,originalSoon=pushSoon,originalDue=dueToday,originalFreq=freqLabel,originalToday=tRender,originalCharts=drawCharts,originalNutrition=renderNutrition,originalRender=render,originalForm=openForm;
+ pushSoon=function(){rbChanged();originalSoon();};
+ push=async function(){if(rbMeta)return rbSync(false);return originalPush();};
+ pull=async function(){if(rbMeta)return rbSync(true);return originalPull();};
+ dueToday=function(it,d){return rbMeta&&!it.cal?RoutineBridgeCore.itemDue(it,iso(d),rbCurrent()):originalDue(it,d);};
+ freqLabel=function(it){const v=RoutineBridgeCore.itemAt(it,iso(cur));return v.rule&&!v.legacy?((v.rule.interval||1)>1?'隔'+v.rule.interval:'毎')+({day:'日',week:'週',month:'月',year:'年',once:'単発'})[v.rule.freq]:originalFreq(it);};
+ drawCharts=function(d){originalCharts(d);rbTimeline(d);};tRender=function(){originalToday();};renderNutrition=function(){originalNutrition();rbHealth();};
+ render=function(){originalRender();document.getElementById('rbRoutine')?.remove();if(rbMeta){const box=document.createElement('div');box.id='rbRoutine';box.className='rb-section';box.append(rbButton('繰り返し・停止中',rbRules));if(routinePeriod==='daily')rbSharedTodos(box,iso(cur),false);const skipped=Object.entries(rbMeta.exceptions||{}).filter(([,v])=>v.date===iso(cur)&&v.skip);for(const [key,v] of skipped){const it=items.find(x=>x.id===v.ruleId);if(it)box.append(rbButton(it.label+' · スキップ取消',()=>rbOccurrence(it,v.date,'unskip')));}document.getElementById('groups').after(box);}};
+ openForm=function(it){if(rbMeta&&formMode==='rt')return rbRuleEditor(it);return originalForm(it);};
+ const manage=document.getElementById('manageBtn'),priorManage=manage.onclick;manage.onclick=()=>rbMeta?rbRules():priorManage();
+ const fromRoutine=document.getElementById('todoFromRoutine'),priorCopy=fromRoutine.onclick;fromRoutine.onclick=()=>{if(rbMeta){tRender();document.getElementById('rbToday')?.scrollIntoView({block:'nearest'});}else priorCopy();};
+ const host=document.getElementById('settingsDlg')?.querySelector('.dlg-f');if(host)host.prepend(rbButton('ChatGPT連携',()=>{document.getElementById('settingsDlg').close();rbSettings();}));
+ window.addEventListener('focus',()=>{if(rbMeta&&!document.querySelector('dialog[open]'))void rbSync();});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rbMeta)void rbSync();});setInterval(()=>{if(rbMeta&&!document.hidden&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select')&&Date.now()-rbLast>300000)void rbSync();},30000);
+ rbRefresh();
+}
+setTimeout(rbBoot,0);
+
+/* END ROUTINE BRIDGE */
 const ROUTINE_PERIODS={daily:{label:'Daily',description:'毎日・平日・単発予定',freq:'daily'},week:{label:'Week',description:'毎週のルーチン',freq:'weekly'},month:{label:'Month',description:'毎月のルーチン',freq:'monthly'},year:{label:'Year',description:'毎年のルーチン',freq:'yearly'}};
 let routinePeriod=load('routine_period_v1','daily');
 if(!Object.hasOwn(ROUTINE_PERIODS,routinePeriod))routinePeriod='daily';
@@ -2323,8 +2656,8 @@ function render(){
   document.getElementById("duty").value=duties[key]||"";
 
   const dayChecks=checks[key]||{};
-  const allDue=allItems().filter(it=>dueToday(it,cur));
-  const due=allDue.filter(it=>routinePeriodFor(it)===routinePeriod),period=ROUTINE_PERIODS[routinePeriod];
+  const allDue=allItems().filter(it=>dueToday(it,cur)).map(it=>rbMeta&&!it.cal?RoutineBridgeCore.itemAt(it,key):it);
+  const due=allDue.filter(it=>(rbMeta&&routinePeriod==='daily')||routinePeriodFor(it)===routinePeriod),period=ROUTINE_PERIODS[routinePeriod];
   document.querySelectorAll('[data-routine-period]').forEach(btn=>{const selected=btn.dataset.routinePeriod===routinePeriod;btn.classList.toggle('on',selected);btn.setAttribute('aria-pressed',String(selected));});
   document.getElementById('routinePeriodHint').textContent='選択日に該当する'+period.description+'を表示 · この日の全ルーチン '+allDue.filter(it=>dayChecks[it.id]).length+' / '+allDue.length+' 完了';
   const cont=document.getElementById("groups");cont.innerHTML="";
@@ -3153,7 +3486,7 @@ document.getElementById("mealSave").onclick=()=>{
   try{
     const date=document.getElementById("mealDate").value,kcal=document.getElementById("mealKcal").value;
     const m=normalizeImport(JSON.stringify({date,meals:[{name:document.getElementById("mealName").value,foods:document.getElementById("mealFoods").value,kcal:kcal===""?null:Number(kcal),basis:document.getElementById("mealBasis").value}]}),date).meals[0];delete m.date;delete m.importKey;
-    if(editingMealId){const existing=today[editingMealDate]?.meals.find(x=>x.id===editingMealId);if(!existing)throw Error("食事記録が更新されました。開き直してください。");m.importKey=existing.importKey;today[editingMealDate].meals=today[editingMealDate].meals.filter(x=>x.id!==editingMealId);}
+    if(editingMealId){const existing=today[editingMealDate]?.meals.find(x=>x.id===editingMealId);if(!existing)throw Error("食事記録が更新されました。開き直してください。");Object.assign(m,{...existing,...m,id:existing.id,importKey:existing.importKey});today[editingMealDate].meals=today[editingMealDate].meals.filter(x=>x.id!==editingMealId);}
     nutritionData(today,date).meals.push({id:editingMealId||mealId(),...m});nutritionDate=date;nutritionMonth=new Date(date+"T00:00:00");nutritionMonth.setDate(1);lset(K_TODAY,today);pushSoon();document.getElementById("nutritionDlg").close();renderNutrition();
   }catch(e){document.getElementById("mealError").textContent=e.message;}
 };
@@ -4447,7 +4780,7 @@ function installRoutineSwipe(){
 
 installRoutineSwipe();
 new ResizeObserver(entries=>{document.documentElement.style.setProperty('--routine-nav-height',entries[0].target.getBoundingClientRect().height+'px');}).observe(document.getElementById('primaryNav'));
-const APP_VERSION="OS v7.49"; // Routine・Planの表示を簡潔化
+const APP_VERSION="OS v7.50"; // 双方向連携・実績・繰り返し
 document.getElementById("verLabel").textContent=APP_VERSION;
 document.getElementById("verBar").textContent=APP_VERSION;
 render();

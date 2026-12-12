@@ -2360,7 +2360,7 @@ const RoutineBridgeCore=(()=>{
  function legacyDue(it,d){const wd=weekday(d),n=Number(d.slice(8));if(it.freq==='everyday')return true;if(it.freq==='daily')return wd>0&&wd<6;if(it.freq==='weekly')return (it.days||[]).includes(wd);if(it.freq==='once')return it.once===d;if(it.freq==='monthly'){const [a,b]=it.dom||[1,31];return n>=a&&n<=b;}if(it.freq==='yearly'&&it.ymd){const [a,b,c,e]=it.ymd,x=Number(d.slice(5,7))*100+n,l=a*100+b,h=c*100+e;return l<=h?x>=l&&x<=h:x>=l||x<=h;}return false;}
  function versionAt(it,d){return (it.ruleHistory||[]).filter(v=>v.effectiveFrom<=d).at(-1)||null;}
  function itemAt(it,d){const v=versionAt(it,d);return v?{...it,...v,ruleHistory:it.ruleHistory}:it;}
- function itemDue(it,d,state){const v=versionAt(it,d);const ex=state?._bridge?.exceptions?.[it.id+'__'+d];if(ex?.skip)return false;if(v)return v.status==='active'&&(v.legacy?legacyDue(v.legacy,d):due(v.rule,d));return legacyDue(it,d);}
+ function itemDue(it,d,state){const v=versionAt(it,d);const ex=state?._bridge?.exceptions?.[it.id+'__'+d];if(ex?.skip)return false;if(v)return v.status==='active'&&(v.legacy?legacyDue(v.legacy,d):due(v.rule,d));if(it.ruleHistory?.length)return false;return legacyDue(it,d);}
  function nextDate(it,from,state){for(let i=0;i<3660;i++){const d=shift(from,i);if(itemDue(it,d,state))return d;}return null;}
  function init(s){
   s.items=s.items||[];s.checks=s.checks||{};s.today=s.today||{};

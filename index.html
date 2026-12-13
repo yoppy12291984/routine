@@ -2473,7 +2473,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=RoutineBridgeCore;
 
 /* Compact bridge UI and durable, revision-checked native-state synchronization. */
 const RB_CACHE='routine_bridge_cache_v1',RB_BACKUP='routine_bridge_backup_v1';
-let rbCache=null,rbMeta=null,rbBusy=false,rbError='',rbChartMode='',rbLast=0;
+let rbCache=null,rbMeta=null,rbBusy=false,rbError='',rbChartMode='',rbLast=0,rbStorage=null;
 try{rbCache=JSON.parse(localStorage.getItem(RB_CACHE)||'null');rbMeta=rbCache?.meta||null;}catch(_){rbError='連携キャッシュを読めません。既存データを保護して停止しました。';}
 function rbCapture(){return RoutineBridgeCore.clone({items,checks,duties,groups:GROUPS,memos,notes,today,tcats:T_CATS,reminders,daydef:dayDefaults,inv:invItems,invchk:invChecks,invev:invEvents,invtoday:invToday,packing,packtmpl:packTemplates,lifehack,wk:{items:wItems,checks:wChecks,duties:wDuties,groups:wGROUPS}});}
 function rbNative(s){const out={};for(const k of Object.keys(rbCapture()))if(s[k]!==undefined)out[k]=s[k];return RoutineBridgeCore.clone(out);}
@@ -2490,7 +2490,7 @@ function rbObserve(s,token){if(!s._bridge)return;rbMeta=s._bridge;rbCache={base:
 function rbChanged(){if(!rbMeta)return;rbCache=rbCache||{};rbCache.local=rbCapture();rbCache.meta=rbMeta;rbCache.dirty=true;try{rbPersist();}catch(e){rbError='保存容量不足です。変更をバックアップしてください。';setSync('err',rbError);throw e;}}
 async function rbRequest(action,body){
  if(!gasUrl)throw Error('同期先が未設定です');const url=new URL(gasUrl);url.searchParams.set('bridge',action);url.searchParams.set('v',Date.now());
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);try{const r=await fetch(url.href,body?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:controller.signal}:{method:'GET',cache:'no-store',signal:controller.signal});const j=await r.json();if(j?.format!=='routine-bridge-v1')throw Error('GASの連携更新が必要です');if(!j.ok)throw Error(j.error||'同期失敗');return j;}finally{clearTimeout(timer);}
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);try{const r=await fetch(url.href,body?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:controller.signal}:{method:'GET',cache:'no-store',signal:controller.signal});const j=await r.json();if(j?.format!=='routine-bridge-v1')throw Error('GASの連携更新が必要です');if(!j.ok)throw Error(j.error||'同期失敗');if(j.storage)rbStorage=j.storage;return j;}finally{clearTimeout(timer);}
 }
 async function rbSync(process=true){
  if(rbBusy||!gasUrl)return false;rbBusy=true;setSync('busy','連携中…');
@@ -2610,6 +2610,7 @@ function rbSettings(){
  body.append(rbText('small','この設定だけで他の会話は監視しません。ChatGPT側の指示・接続ツールも必要です。'));
  body.append(rbButton('設定を保存',async()=>{try{d.close();if(!await rbSync(false))throw Error(rbError);const res=await rbRequest('settings',{base:rbCache.token,settings:{enabled:enabled.value==='true',mode:mode.value,categories:Object.keys(cats).filter(k=>cats[k].checked),historyDays:+history.value}});rbObserve(res.state,res.token);rbSettings();}catch(e){rbError=e.message;rbSettings();}}),rbButton('同期',async()=>{d.close();await rbSync();rbSettings();}),rbButton('バックアップ',()=>rbDownload('routine-backup.json',{at:new Date().toISOString(),state:rbCurrent(),planning:wpStore,cache:rbCache})),rbButton('繰り返し一覧',()=>{d.close();rbRules();}));
  for(const r of Object.values(rbMeta?.errors||{}))body.append(rbText('p',(r.status==='conflict'?'競合':'エラー')+'：'+r.deliveryId+' · '+r.detail));
+ if(rbStorage){const storage=document.createElement('details');storage.append(rbText('summary',rbStorage.warning?'保存容量の確認が必要':'保存容量・バックアップ'));storage.append(rbText('p','記録 '+Math.round(rbStorage.stateChars/rbStorage.stateLimit*100)+'% · 受信履歴 '+rbStorage.receiptCount+'/'+rbStorage.receiptLimit+'件'));storage.append(rbText('p','バックアップは圧縮し、直近20回・35日分・24か月分と導入時点を自動保持します。生活記録は削除しません。'));if(rbStorage.warning)storage.append(rbText('p','上限に達する前に記録の分割保管が必要です。データを削除せず、開発担当へ容量表示を伝えてください。'));body.append(storage);}
  const deleted=Object.entries(rbMeta?.meta||{}).filter(([,m])=>m.deleted);if(deleted.length){const list=document.createElement('details');list.append(rbText('summary','削除済みを復元'));for(const [key] of deleted){const [type,id]=key.split('/');list.append(rbButton(rbMeta.trash?.[key]?.data?.label||rbMeta.trash?.[key]?.data?.name||key,()=>{if(rbLocal(type,id,'restore')){d.close();rbSettings();}}));}body.append(list);}rbStatus();
 }
 async function rbResolveConflict(){try{
@@ -4784,7 +4785,7 @@ function installRoutineSwipe(){
 
 installRoutineSwipe();
 new ResizeObserver(entries=>{document.documentElement.style.setProperty('--routine-nav-height',entries[0].target.getBoundingClientRect().height+'px');}).observe(document.getElementById('primaryNav'));
-const APP_VERSION="OS v7.51"; // 実績を初期表示・推定時間の区別
+const APP_VERSION="OS v7.52"; // 同期軽量化・圧縮バックアップ
 document.getElementById("verLabel").textContent=APP_VERSION;
 document.getElementById("verBar").textContent=APP_VERSION;
 render();

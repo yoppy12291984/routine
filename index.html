@@ -3146,9 +3146,14 @@ const HEALTH_KEYS=['weight','bodyFat','sleepHours','steps'];
 let healthKey='weight',healthDays=7;
 function healthDay(date){
   const d=today[date]||{},values={date,steps:d.steps};
+  let total=0,count=0;
   for(const row of d.health||[]){
-    for(const k of HEALTH_KEYS)if(k!=='steps'&&Number.isFinite(row.metrics?.[k]))values[k]=row.metrics[k];
+    const metrics=row.metrics||{};
+    if(Number.isFinite(metrics.weight)){total+=metrics.weight;count++;}
+    for(const k of ['bodyFat','sleepHours'])if(Number.isFinite(metrics[k]))values[k]=metrics[k];
   }
+  // Average the readings for display only. Retain each measurement, including equal values.
+  if(count){values.weight=total/count;values.weightCount=count;}
   return values;
 }
 function healthDate(date){return Number(date.slice(5,7))+'/'+Number(date.slice(8));}
@@ -3168,7 +3173,7 @@ function healthChart(series,key){
   const [name,unit]=HEALTH_FIELDS[key],box=wpEl('section',undefined,'ho-chart'),head=wpEl('div',undefined,'ho-line');
   box.dataset.tone=key;
   const points=series.filter(d=>Number.isFinite(d[key])),last=points.at(-1);
-  head.append(wpEl('h3',name+'の推移'));
+  head.append(wpEl('h3',name+'の推移'+(key==='weight'?' · 日平均':'')));
   const range=wpEl('div',undefined,'ho-range');
   for(const days of [7,30]){
     const b=wpButton(days+'日',()=>{healthDays=days;renderOverview();});
@@ -3212,10 +3217,13 @@ function healthChart(series,key){
   const area=wpEl('div',undefined,'ho-area'),dates=wpEl('div',undefined,'ho-dates');
   for(const i of [0,Math.floor((series.length-1)/2),series.length-1])dates.append(wpEl('span',healthDate(series[i].date)));
   area.append(axis,plot,dates);box.append(area);
-  const details=wpEl('details');details.append(wpEl('summary','日別の値を見る'));
-  details.append(wpEl('p','同日の同じ項目は一覧の最後の値を表示。未記録日は空白です。','wp-sub'));
+  const details=wpEl('details'),asOf=RoutineBridgeCore.jst();
+  const missing=key==='weight'?series.filter(d=>d.date>=points[0].date&&d.date<asOf&&!Number.isFinite(d.weight)):[];
+  details.append(wpEl('summary','日別の値を見る'+(missing.length?' · 未記録 '+missing.length+'日':'')));
+  if(missing.length)details.append(wpEl('p','期間内の初回記録以降、昨日までの未記録日　'+missing.map(d=>healthDate(d.date)).join('、'),'wp-sub ho-missing'));
+  details.append(wpEl('p',key==='weight'?'同じ日の測定値は平均で表示します。日付を選ぶと個別の記録を確認できます。':'同日の同じ項目は一覧の最後の値を表示。未記録日は空白です。','wp-sub'));
   for(const day of points.slice().reverse()){
-    const row=wpButton(day.date+'　'+healthValue(day[key])+' '+unit,()=>setSharedDate(new Date(day.date+'T12:00:00')));
+    const row=wpButton(day.date+'　'+healthValue(day[key])+' '+unit+(key==='weight'&&day.weightCount>1?'（'+day.weightCount+'回平均）':''),()=>setSharedDate(new Date(day.date+'T12:00:00')));
     details.append(row);
   }
   box.append(details);return box;
@@ -3243,7 +3251,7 @@ function renderOverview(){
     const [label,unit]=HEALTH_FIELDS[key],value=current[key],tile=wpButton('',()=>{healthKey=key;renderOverview();});
     tile.setAttribute('aria-pressed',String(healthKey===key));tile.dataset.metric=key;
     tile.dataset.tone=key;
-    const caption=wpEl('span',label);caption.prepend(healthIcon(key));tile.append(caption);
+    const caption=wpEl('span',key==='weight'&&current.weightCount>1?'平均体重':label);caption.prepend(healthIcon(key));tile.append(caption);
     if(Number.isFinite(value))tile.append(wpEl('strong',healthValue(value)),wpEl('small',unit));
     else tile.append(wpEl('em','未記録'));
     tiles.append(tile);
@@ -5524,7 +5532,7 @@ function installRoutineSwipe(){
 
 installRoutineSwipe();
 new ResizeObserver(entries=>{document.documentElement.style.setProperty('--routine-nav-height',entries[0].target.getBoundingClientRect().height+'px');}).observe(document.getElementById('primaryNav'));
-const APP_VERSION="OS v7.58"; // Today追加アイコンとPlanの余白
+const APP_VERSION="OS v7.59"; // 体重の日平均・未記録日
 document.getElementById("verLabel").textContent=APP_VERSION;
 document.getElementById("verBar").textContent=APP_VERSION;
 render();

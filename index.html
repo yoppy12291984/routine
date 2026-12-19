@@ -347,19 +347,20 @@
 .tabbar[data-section=plan] .period-tab.on,.tabbar[data-section=health] .tab.on{background:var(--bg);color:var(--accent)}
 .tabbar #wpPlanTools{border:0;font:600 19px var(--sans);background:transparent;color:var(--ink-dim);flex:none;width:40px;min-height:36px;cursor:pointer}
 #wpRoutine{margin:0 0 20px}
-#wpRoutine .wp-nav{gap:2px;flex-wrap:nowrap;padding:0 0 5px}
+#wpRoutine .wp-nav{gap:2px;flex-wrap:nowrap;padding:5px 0 12px}
 #wpRoutine .wp-nav>button{border:0;background:none;font-size:19px;color:var(--ink-dim);min-height:38px;padding:0;width:36px}
 #wpRoutine .wp-nav-center{flex:1;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px 8px}
 #wpRoutine .wp-nav-center strong{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #wpRoutine .wp-current,#wpRoutine .wp-domain{background:var(--panel);border:0;border-radius:9px;padding:3px 6px;min-height:32px;font:500 12px var(--sans)}
 #wpRoutine .wp-domain{color:var(--ink-dim);max-width:92px}
-#wpRoutine .wp-focus{border:0;border-radius:10px;margin:0 0 6px;background:var(--panel);padding:9px 12px}
+#wpRoutine .wp-focus{border:0;border-radius:10px;margin:0 0 18px;background:var(--panel);padding:9px 12px}
 #wpRoutine .wp-focus>strong,#wpRoutine .wp-focus>h3{color:var(--iris);font-size:12px;letter-spacing:.05em}
 #wpRoutine .wp-focus>strong::before,#wpRoutine .wp-focus>h3::before{content:"✦";margin-right:7px}
 #wpRoutine .wp-focus ul{list-style:none;padding:0;margin:4px 0 0;font-size:15px;font-weight:400;line-height:1.5}
-#wpRoutine .wp-focus li+li{margin-top:3px}
+#wpRoutine .wp-focus li+li{margin-top:5px}
 #wpRoutine .wp-grid{display:block}
-#wpRoutine .wp-day{display:grid;grid-template-columns:47px minmax(0,1fr);gap:9px;align-items:start;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:2px 0;background:transparent}
+#wpRoutine .wp-day{display:grid;grid-template-columns:47px minmax(0,1fr);gap:11px;align-items:start;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 5px;background:transparent}
+#wpRoutine .wp-day+.wp-day{padding-top:12px}
 #wpRoutine .wp-day header{margin:0}
 #wpRoutine .wp-day header button{display:flex;align-items:baseline;justify-content:flex-start;gap:5px;padding:7px 2px;min-height:38px;width:100%;border:0;background:none;text-align:left;font-size:12px;line-height:24px;color:var(--ink-dim)}
 #wpRoutine .wp-day header b{font:600 16px/24px var(--sans);font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -368,7 +369,7 @@
 #wpRoutine .wp-agenda{min-width:0}
 #wpRoutine .wp-agenda .wp-empty{font-size:12px;padding:12px 0;margin:0;line-height:20px;color:var(--ink-faint)}
 #wpRoutine .wp-load{border:0;margin:4px 0 0;padding:0;color:var(--ink-dim)}
-#wpRoutine .wp-compact-row>summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;min-height:38px;align-items:center;padding:6px 0}
+#wpRoutine .wp-compact-row>summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;min-height:42px;align-items:center;padding:9px 0}
 #wpRoutine .wp-compact-row .wp-row-title{grid-column:1;grid-row:1;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
 #wpRoutine .wp-time{grid-column:2;grid-row:1;text-align:right;max-width:104px;white-space:normal;font:13px/1.5 var(--mono);color:var(--ink-dim)}
 #wpRoutine .wp-compact-indicators{grid-column:3;grid-row:1}
@@ -377,10 +378,10 @@
 #wpRoutine .wp-row-detail{padding:2px 0 12px}
 #wpRoutine .wp-row-actions button{min-height:40px;padding:5px 12px}
 #wpRoutine .wp-row-actions button:first-child{background:var(--accent2);color:var(--bg);border-color:transparent;font-weight:600}
-#wpRoutine .wp-section>h3,#wpRoutine .wp-period-title,#wpRoutine .wp-quarter>h3{margin:14px 0 3px;font-size:14px;color:var(--sky)}
+#wpRoutine .wp-section>h3,#wpRoutine .wp-period-title,#wpRoutine .wp-quarter>h3{margin:22px 0 6px;font-size:14px;color:var(--sky)}
 #wpRoutine>details,#wpRoutine .wp-week-rollup,#wpRoutine .lp-goal{margin:0;padding:0;border:0;border-bottom:1px solid var(--line)}
 #wpRoutine .lp-goal:last-child{border:0}
-#wpRoutine .wp-week-rollup>summary,#wpRoutine .lp-goal>summary{display:flex;gap:10px;min-height:41px;align-items:center;justify-content:space-between}
+#wpRoutine .wp-week-rollup>summary,#wpRoutine .lp-goal>summary{display:flex;gap:10px;min-height:46px;align-items:center;justify-content:space-between}
 #wpRoutine .wp-week-rollup>summary strong,#wpRoutine .lp-goal>summary strong{flex:1;font-size:15px;font-weight:500;padding:5px 0}
 #wpRoutine .wp-week-rollup>summary i{font-style:normal}
 #wpRoutine .wp-week-rollup>summary span,#wpRoutine .lp-goal>summary span{font-size:12px;color:var(--ink-dim)}
@@ -442,11 +443,14 @@ html[data-theme=light]{--sky:#285ca1;--iris:#6948a9;--rose:#a33460;--apricot:#9a
 #wpRoutine .wp-load-note[data-load=busy]>summary{color:var(--rose)}
 #wpRoutine .wp-row-actions button:first-child{color:var(--sky);border-color:transparent;background:color-mix(in srgb,var(--sky) 14%,var(--panel))}
 #wpRoutine .wp-row-actions button:nth-child(3){color:var(--rose)}
-#wpRoutine .wp-section{margin-top:8px}
+#wpRoutine .wp-section{margin:22px 0 14px}
+#wpRoutine .wp-section>h3{margin-top:0}
+#wpRoutine .wp-section .wp-compact-row>summary{padding-block:11px}
 #wpRoutine .wp-today header button{border-radius:7px}
 #wpRoutine .wp-nav-center .wp-current,#wpRoutine .wp-today header :is(button,b){color:var(--honey)}
 #wpRoutine .wp-agenda .wp-empty{padding:9px 0}
-#wpRoutine .wp-past{margin-bottom:5px}
+#wpRoutine .wp-past{padding-block:5px}
+#wpRoutine .wp-past[open] .wp-grid{margin-top:10px}
 #wpRoutine>details:not(.wp-week-rollup)>summary{font-size:14px;min-height:37px}
 
 /* END WEEKLY PLANNER CSS */
@@ -466,7 +470,7 @@ html[data-theme=light]{--sky:#285ca1;--iris:#6948a9;--rose:#a33460;--apricot:#9a
 #todayTasks .todo-add:has(#todoInput:focus){box-shadow:inset 0 0 0 1px var(--sky)}
 #todayTasks .todo-add #todoInput{height:38px;min-width:0;padding:0 0 0 11px;outline:none;background:none;border:0}
 #todayTasks #addBtn{display:grid;place-items:center;position:relative;isolation:isolate;background:none;color:var(--sky);width:42px;height:38px;padding:0}
-#todayTasks #addBtn::before{content:"";position:absolute;z-index:-1;width:27px;height:27px;background:color-mix(in srgb,var(--sky) 15%,transparent);border-radius:50%}
+#todayTasks #addBtn::before{content:"";position:absolute;z-index:-1;width:20px;height:20px;background:color-mix(in srgb,var(--sky) 13%,transparent);border-radius:50%}
 #todayTasks #addBtn:active::before{background:var(--sky)}
 #todayTasks #addBtn:active{color:var(--bg)}
 #todayTasks .todo-add input,.todo-memo input{min-width:0;flex:1;margin:0;padding:7px 9px;background:var(--panel);color:var(--ink);font:16px var(--sans);border:1px solid var(--line);border-radius:9px;width:100%}
@@ -757,7 +761,7 @@ html.rb-locked body{position:fixed;inset-inline:0;top:var(--rb-page-top);width:1
     <div class="progtrack"><div class="progfill" id="progfill"></div></div>
     <div class="todo-add">
       <input id="todoInput" aria-label="ToDoの内容" placeholder="ToDoを入力" enterkeyhint="done">
-      <button id="addBtn" aria-label="ToDo・ルーチンを追加" title="ToDo・ルーチンを追加"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10h12M10 4v12"/></svg></button>
+      <button id="addBtn" aria-label="ToDo・ルーチンを追加" title="ToDo・ルーチンを追加"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10h12M10 4v12"/></svg></button>
     </div>
     <div class="task-options">
       <label><input id="hideDone" type="checkbox"> 完了を隠す</label>
@@ -5520,7 +5524,7 @@ function installRoutineSwipe(){
 
 installRoutineSwipe();
 new ResizeObserver(entries=>{document.documentElement.style.setProperty('--routine-nav-height',entries[0].target.getBoundingClientRect().height+'px');}).observe(document.getElementById('primaryNav'));
-const APP_VERSION="OS v7.57"; // ルーチン管理のスクロールとToday・Planの表示調整
+const APP_VERSION="OS v7.58"; // Today追加アイコンとPlanの余白
 document.getElementById("verLabel").textContent=APP_VERSION;
 document.getElementById("verBar").textContent=APP_VERSION;
 render();

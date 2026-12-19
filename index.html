@@ -107,7 +107,7 @@
   .tab{background:var(--panel);border:1px solid var(--line);color:var(--ink-dim);font-size:11px;letter-spacing:.3px;padding:5px 11px;border-radius:7px;cursor:pointer;font-family:var(--mono);flex:none;white-space:nowrap}
   .tab.on{background:var(--panel2);color:var(--ink);border-color:var(--accent);font-weight:600}
   .tabbar[hidden]{display:none}
-  .tabbar .tab,.tabbar .period-tab{min-height:44px;padding:9px 13px;font-family:var(--sans);font-size:13px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--ink-dim);flex:none;white-space:nowrap;cursor:pointer}
+  .tabbar .tab,.tabbar .period-tab{letter-spacing:.3px;min-height:44px;padding:9px 13px;font-family:var(--sans);font-size:13px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--ink-dim);flex:none;white-space:nowrap;cursor:pointer}
   .tabbar .tab.on,.tabbar .period-tab.on{border-bottom-color:var(--accent);color:var(--accent);font-weight:600}
   .tabbar .tab:focus-visible,.tabbar .period-tab:focus-visible,.primary-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
   .primary-nav{position:fixed;inset:auto 0 0;z-index:80;display:flex;justify-content:center;background:var(--panel);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));box-shadow:0 -4px 20px #00000012}
@@ -340,12 +340,8 @@
 
 /* Plan and Health share the compact switcher above their content. */
 .tabbar:not([data-section=plan]) #wpPlanTools{display:none}
-.tabbar[data-section=plan],.tabbar[data-section=health]{gap:3px;align-items:center;margin:0 0 5px;padding:2px;border-radius:10px;background:var(--panel)}
 
-.tabbar[data-section=plan] .period-tab,.tabbar[data-section=health] .tab{font-size:13px;border:0;min-width:0;flex:1 1 0;text-align:center;padding:6px 3px;border-radius:8px;min-height:36px}
-.tabbar[data-section=plan] .period-tab{min-width:51px;font-size:14px}
-.tabbar[data-section=plan] .period-tab.on,.tabbar[data-section=health] .tab.on{background:var(--bg);color:var(--accent)}
-.tabbar #wpPlanTools{border:0;font:600 19px var(--sans);background:transparent;color:var(--ink-dim);flex:none;width:40px;min-height:36px;cursor:pointer}
+.tabbar #wpPlanTools{margin-left:auto;border:0;font:600 19px var(--sans);background:transparent;color:var(--ink-dim);flex:none;width:40px;min-height:44px;cursor:pointer}
 #wpRoutine{margin:0 0 20px}
 #wpRoutine .wp-nav{gap:2px;flex-wrap:nowrap;padding:5px 0 12px}
 #wpRoutine .wp-nav>button{border:0;background:none;font-size:19px;color:var(--ink-dim);min-height:38px;padding:0;width:36px}
@@ -353,14 +349,14 @@
 #wpRoutine .wp-nav-center strong{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #wpRoutine .wp-current,#wpRoutine .wp-domain{background:var(--panel);border:0;border-radius:9px;padding:3px 6px;min-height:32px;font:500 12px var(--sans)}
 #wpRoutine .wp-domain{color:var(--ink-dim);max-width:92px}
-#wpRoutine .wp-focus{border:0;border-radius:10px;margin:0 0 18px;background:var(--panel);padding:9px 12px}
+#wpRoutine .wp-focus{border:0;border-radius:10px;margin:0 0 22px;background:var(--panel);padding:9px 12px}
 #wpRoutine .wp-focus>strong,#wpRoutine .wp-focus>h3{color:var(--iris);font-size:12px;letter-spacing:.05em}
 #wpRoutine .wp-focus>strong::before,#wpRoutine .wp-focus>h3::before{content:"✦";margin-right:7px}
 #wpRoutine .wp-focus ul{list-style:none;padding:0;margin:4px 0 0;font-size:15px;font-weight:400;line-height:1.5}
-#wpRoutine .wp-focus li+li{margin-top:5px}
+#wpRoutine .wp-focus li+li{margin-top:9px}
 #wpRoutine .wp-grid{display:block}
 #wpRoutine .wp-day{display:grid;grid-template-columns:47px minmax(0,1fr);gap:11px;align-items:start;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 5px;background:transparent}
-#wpRoutine .wp-day+.wp-day{padding-top:12px}
+#wpRoutine .wp-day+.wp-day{padding-top:16px}
 #wpRoutine .wp-day header{margin:0}
 #wpRoutine .wp-day header button{display:flex;align-items:baseline;justify-content:flex-start;gap:5px;padding:7px 2px;min-height:38px;width:100%;border:0;background:none;text-align:left;font-size:12px;line-height:24px;color:var(--ink-dim)}
 #wpRoutine .wp-day header b{font:600 16px/24px var(--sans);font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -369,7 +365,7 @@
 #wpRoutine .wp-agenda{min-width:0}
 #wpRoutine .wp-agenda .wp-empty{font-size:12px;padding:12px 0;margin:0;line-height:20px;color:var(--ink-faint)}
 #wpRoutine .wp-load{border:0;margin:4px 0 0;padding:0;color:var(--ink-dim)}
-#wpRoutine .wp-compact-row>summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;min-height:42px;align-items:center;padding:9px 0}
+#wpRoutine .wp-compact-row>summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;min-height:50px;align-items:center;padding:14px 0}
 #wpRoutine .wp-compact-row .wp-row-title{grid-column:1;grid-row:1;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
 #wpRoutine .wp-time{grid-column:2;grid-row:1;text-align:right;max-width:104px;white-space:normal;font:13px/1.5 var(--mono);color:var(--ink-dim)}
 #wpRoutine .wp-compact-indicators{grid-column:3;grid-row:1}
@@ -378,11 +374,11 @@
 #wpRoutine .wp-row-detail{padding:2px 0 12px}
 #wpRoutine .wp-row-actions button{min-height:40px;padding:5px 12px}
 #wpRoutine .wp-row-actions button:first-child{background:var(--accent2);color:var(--bg);border-color:transparent;font-weight:600}
-#wpRoutine .wp-section>h3,#wpRoutine .wp-period-title,#wpRoutine .wp-quarter>h3{margin:22px 0 6px;font-size:14px;color:var(--sky)}
+#wpRoutine .wp-section>h3,#wpRoutine .wp-period-title,#wpRoutine .wp-quarter>h3{margin:26px 0 8px;font-size:14px;color:var(--sky)}
 #wpRoutine>details,#wpRoutine .wp-week-rollup,#wpRoutine .lp-goal{margin:0;padding:0;border:0;border-bottom:1px solid var(--line)}
 #wpRoutine .lp-goal:last-child{border:0}
-#wpRoutine .wp-week-rollup>summary,#wpRoutine .lp-goal>summary{display:flex;gap:10px;min-height:46px;align-items:center;justify-content:space-between}
-#wpRoutine .wp-week-rollup>summary strong,#wpRoutine .lp-goal>summary strong{flex:1;font-size:15px;font-weight:500;padding:5px 0}
+#wpRoutine .wp-week-rollup>summary,#wpRoutine .lp-goal>summary{display:flex;gap:10px;min-height:54px;align-items:center;justify-content:space-between}
+#wpRoutine .wp-week-rollup>summary strong,#wpRoutine .lp-goal>summary strong{flex:1;font-size:15px;font-weight:500;padding:10px 0}
 #wpRoutine .wp-week-rollup>summary i{font-style:normal}
 #wpRoutine .wp-week-rollup>summary span,#wpRoutine .lp-goal>summary span{font-size:12px;color:var(--ink-dim)}
 #wpRoutine .wp-week-rollup[open],#wpRoutine .lp-goal[open]{padding-bottom:12px}
@@ -410,10 +406,6 @@
 /* Use the same accents for work, family, health and learning in both themes. */
 :root{--sky:#8dc2ff;--iris:#bea8ff;--rose:#f3a4bc;--apricot:#f3b086;--aqua:#6ecfcd;--honey:#ecc674;--indigo:#98a8ff}
 html[data-theme=light]{--sky:#285ca1;--iris:#6948a9;--rose:#a33460;--apricot:#9a4e25;--aqua:#116e71;--honey:#885809;--indigo:#4e56ad}
-.tabbar[data-section=plan] [data-plan-period=week]{--tone:var(--sky)}
-.tabbar[data-section=plan] [data-plan-period=month]{--tone:var(--iris)}
-.tabbar[data-section=plan] [data-plan-period=year]{--tone:var(--honey)}
-.tabbar[data-section=plan] .period-tab.on{color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,var(--panel))}
 #wpRoutine :is([data-tone=medicine],[data-tone=work],[data-tone=calendar]){--tone:var(--sky)}
 #wpRoutine :is([data-tone=health],[data-tone=workout],[data-tone=bath]){--tone:var(--aqua)}
 #wpRoutine :is([data-tone=family],[data-tone=meal]){--tone:var(--rose)}
@@ -443,9 +435,9 @@ html[data-theme=light]{--sky:#285ca1;--iris:#6948a9;--rose:#a33460;--apricot:#9a
 #wpRoutine .wp-load-note[data-load=busy]>summary{color:var(--rose)}
 #wpRoutine .wp-row-actions button:first-child{color:var(--sky);border-color:transparent;background:color-mix(in srgb,var(--sky) 14%,var(--panel))}
 #wpRoutine .wp-row-actions button:nth-child(3){color:var(--rose)}
-#wpRoutine .wp-section{margin:22px 0 14px}
+#wpRoutine .wp-section{margin:26px 0 18px}
 #wpRoutine .wp-section>h3{margin-top:0}
-#wpRoutine .wp-section .wp-compact-row>summary{padding-block:11px}
+#wpRoutine .wp-section .wp-compact-row>summary{padding-block:15px}
 #wpRoutine .wp-today header button{border-radius:7px}
 #wpRoutine .wp-nav-center .wp-current,#wpRoutine .wp-today header :is(button,b){color:var(--honey)}
 #wpRoutine .wp-agenda .wp-empty{padding:9px 0}
@@ -458,6 +450,7 @@ html[data-theme=light]{--sky:#285ca1;--iris:#6948a9;--rose:#a33460;--apricot:#9a
 .rb-small{min-height:32px!important;padding:5px 9px!important;font-size:12px!important;margin:3px;white-space:nowrap}.rb-body{display:flex;flex-direction:column;gap:7px}.rb-body label{display:flex;flex-direction:column;gap:4px}.rb-body label:has(input[type=checkbox]){flex-direction:row}.rb-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0}.rb-line>span{flex:1;min-width:0;font-size:14px}.rb-line input[type=checkbox]{width:21px;height:21px}.rb-section{margin:12px 0;padding:8px 0;border-top:1px solid var(--line)}.rb-section h3{font-size:13px;color:var(--accent2);margin:5px 0}.rb-section small{font-size:11px;color:var(--ink-dim)}.rb-activity{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:13px var(--sans);padding:9px 0}.rb-row{padding:8px 0;border-bottom:1px solid var(--line)}.rb-row summary{font-size:14px;cursor:pointer}.rb-row p{font-size:12px;color:var(--ink-dim)}.rb-body p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.rb-small[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 
 /* Today — one daily list, with full rules available on demand. */
+#todaySchedule #rbToday{border:0;margin:0 0 8px;padding:0}
 #todayTasks{margin:5px 0 14px}
 #todayTasks .task-head,#todayTasks .todo-add,.task-options{display:flex;align-items:center;gap:10px}
 #todayTasks h2{font-size:15px;letter-spacing:.01em}
@@ -509,10 +502,6 @@ html[data-theme=light]{--sky:#285ca1;--iris:#6948a9;--rose:#a33460;--apricot:#9a
 #rbDialog .rb-body input:not([type=checkbox]),#rbDialog .rb-body select{font-size:16px;min-width:0;width:100%}
 
 /* Health: identical metric colors in both the overview and editor. */
-#tabOverview{--tone:var(--sky)}
-#tabNutrition{--tone:var(--apricot)}
-#tabWorkout{--tone:var(--iris)}
-.tabbar[data-section=health] .tab.on{color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,var(--panel))}
 :is(#viewOverview,.ho-editor) [data-tone=weight]{--tone:var(--sky)}
 :is(#viewOverview,.ho-editor) [data-tone=bodyFat]{--tone:var(--rose)}
 :is(#viewOverview,.ho-editor) [data-tone=sleepHours],#viewOverview [data-tone=workout]{--tone:var(--iris)}
@@ -716,7 +705,9 @@ html.rb-locked body{position:fixed;inset-inline:0;top:var(--rb-page-top);width:1
   <button type="button" class="period-tab" data-plan-period="month" style="display:none">Month</button>
   <button type="button" class="period-tab" data-plan-period="year" style="display:none">Year</button>
   <button class="tab" id="tabPlan" style="display:none">Plan</button>
-  <button class="tab on" id="tabToday">Today</button>
+  <button class="period-tab" type="button" data-today-panel="schedule" aria-controls="todaySchedule" title="1日の予定と円グラフ" style="display:none">Schedule</button>
+  <button class="period-tab" type="button" data-today-panel="todos" aria-controls="todayTodos" style="display:none">ToDo</button>
+  <button class="tab on" id="tabToday" style="display:none">Today</button>
   <button class="tab" id="tabWorkout" style="display:none">Training</button>
   <button class="tab" id="tabCal">Calendar</button>
   <button class="tab" id="tabAdventure" style="display:none">Adventure</button>
@@ -753,6 +744,7 @@ html.rb-locked body{position:fixed;inset-inline:0;top:var(--rb-page-top);width:1
   </select>
   <span class="streak" id="streak"></span>
 </div>
+<div id="todayTodos" hidden>
   <section id="todayTasks" class="tsection">
     <div class="task-head">
       <h2>ToDo</h2><span id="progtxt" aria-live="polite"></span>
@@ -793,7 +785,16 @@ html.rb-locked body{position:fixed;inset-inline:0;top:var(--rb-page-top);width:1
   <div class="rq-board" id="rqBoard" aria-label="30マスの冒険マップ"></div>
   <div class="rq-action" id="rqAction"><p class="rq-result">今日のルーチンをすべて達成すると進めます。</p></div>
 </section>
-
+</div>
+<div id="todaySchedule">
+  <div class="tsection">
+    <div class="tsec-h">時間の使い方</div>
+    <div class="charts">
+      <div class="chartbox"><svg id="clockChart" viewBox="0 0 200 200"></svg><div class="chart-cap">24時間</div></div>
+      <div class="chartbox"><svg id="totalChart" viewBox="0 0 200 200"></svg><div class="chart-cap">活動別合計</div></div>
+    </div>
+    <div id="chartLegend" class="legend"></div>
+  </div>
 
   <div class="tsection">
     <div class="tsec-h">1日の予定表</div>
@@ -805,15 +806,6 @@ html.rb-locked body{position:fixed;inset-inline:0;top:var(--rb-page-top);width:1
       <button class="btn-primary" id="planAdd">＋ 予定</button>
     </div>
     <div id="planList"></div>
-  </div>
-
-  <div class="tsection">
-    <div class="tsec-h">時間の使い方</div>
-    <div class="charts">
-      <div class="chartbox"><svg id="clockChart" viewBox="0 0 200 200"></svg><div class="chart-cap">24時間</div></div>
-      <div class="chartbox"><svg id="totalChart" viewBox="0 0 200 200"></svg><div class="chart-cap">活動別合計</div></div>
-    </div>
-    <div id="chartLegend" class="legend"></div>
   </div>
 
   <div class="tsection reminders">
@@ -832,6 +824,7 @@ html.rb-locked body{position:fixed;inset-inline:0;top:var(--rb-page-top);width:1
     <div class="tsec-h">今月の集計</div>
     <div id="monthSummary" class="msum"></div>
   </div>
+</div>
 </div>
 
 <div id="viewCal" class="tabview vw-cal" style="display:none">
@@ -2532,7 +2525,7 @@ function wpDownload(){
 }
 function wpInstall(){
   const main=wpEl('section',undefined,'wp-panel');main.id='wpRoutine';document.getElementById('viewPlan').append(main);
-  const day=wpEl('section',undefined,'wp-panel');day.id='wpToday';day.hidden=true;document.getElementById('todayTasks').after(day);
+  const day=wpEl('section',undefined,'wp-panel');day.id='wpToday';day.hidden=true;document.getElementById('planList').closest('.tsection').before(day);
   document.body.insertAdjacentHTML('beforeend',`<dialog id="wpImportDlg" class="wp-modal"><div class="wp-modal-body"><div class="wp-head"><h2>週間計画JSON</h2><button type="button" data-wp-close>閉じる</button></div><p class="wp-sub">AI案は提案として保存します。手動編集・採用・完了・見送りをした項目は再取り込みから保護します。週間計画はこの端末のみの保存です。</p><label for="wpImportText">週間JSONを貼り付け</label><textarea id="wpImportText" rows="9" spellcheck="false"></textarea><details><summary>AIへの依頼文・形式例</summary><pre id="wpGuide"></pre></details><p id="wpImportStatus" class="wp-status" role="status"></p><div id="wpDiff"></div><div class="wp-tools wp-sticky"><button type="button" id="wpCheck">内容を確認</button><button type="button" id="wpApply" disabled>選択した提案を取り込む</button></div></div></dialog>
   <dialog id="wpEditDlg" class="wp-modal"><div class="wp-modal-body"><div class="wp-head"><h2>週間の項目を編集</h2><button type="button" data-wp-close>閉じる</button></div><p class="wp-sub" id="wpEditHint"></p><div class="wp-form"><label class="wide">内容<input id="wpEditLabel" maxlength="300"></label><label>日付<input type="date" id="wpEditDate"></label><label>分野<select id="wpEditDomain"></select></label><label>状態<select id="wpEditState"><option value="suggested">提案</option><option value="accepted">採用済み</option><option value="done">完了</option><option value="dismissed">見送り</option></select></label></div><div id="wpEditTimes"><label><input id="wpEditAllDay" type="checkbox"> 終日</label><div class="wp-form"><label>開始<input id="wpEditStart" type="time"></label><label>終了<input id="wpEditEnd" type="time"></label><label>終了日<input id="wpEditEndDate" type="date"></label></div></div><p class="wp-sub">保存すると、以後のAI取り込みからこの項目を保護します。</p><p id="wpEditStatus" class="wp-status" role="status"></p><button id="wpEditSave" type="button">保存</button></div></dialog>
   <dialog id="wpContextDlg" class="wp-modal"><div class="wp-modal-body"><div class="wp-head"><h2>AIに渡す情報</h2><button type="button" data-wp-close>閉じる</button></div><p id="wpContextStatus" class="wp-sub" role="status"></p><textarea id="wpContextText" rows="18"></textarea><button id="wpContextCopy" type="button">コピー</button></div></dialog>`);
@@ -3616,6 +3609,25 @@ document.getElementById("g_add").onclick=()=>{
 /* ---------- calendar tab ---------- */
 const viewCal=document.getElementById("viewCal");
 const tabCal=document.getElementById("tabCal");
+const todayButtons=[...document.querySelectorAll('[data-today-panel]')];
+let todayPanel='schedule';
+function selectTodayPanel(panel){
+  todayPanel=panel;
+  renderTodayPanels(true);
+}
+function renderTodayPanels(active){
+  for(const button of todayButtons){
+    const selected=active&&button.dataset.todayPanel===todayPanel;
+    button.classList.toggle('on',selected);
+    button.setAttribute('aria-pressed',String(selected));
+    document.getElementById(button.getAttribute('aria-controls')).hidden=!selected;
+  }
+}
+for(const button of todayButtons)button.onclick=()=>{
+  if(document.getElementById('viewToday').style.display==='none')showTab('today');
+  selectTodayPanel(button.dataset.todayPanel);
+  window.scrollTo({top:0,behavior:'instant'});
+};
 function showTab(which){
   const previous=tabOrder.find(k=>document.getElementById(TAB_BTN_ID[k]).classList.contains('on'));
   if(previous==='nutrition'&&(which==='overview'||which==='workout')){
@@ -3658,13 +3670,13 @@ function showTab(which){
   if(which==="cal")renderCal();
   if(which==="workout"){wCur=new Date(cur);wRender();}
   if(which==="notes")renderNotes();
-  if(which==="today"){tCur=new Date(cur);tRender();}
+  if(which==="today"){todayPanel="schedule";tCur=new Date(cur);tRender();}
   if(which==="invest"){invCur=new Date(cur);invRender();}
   if(which==="packing")packShowList();
   if(which==="life")lifeRender();
   renderRoutineNav(which);
   // 上部タブの横位置だけ調整し、本文のスクロール位置は動かさない。
-  const activeBtn=document.getElementById(TAB_BTN_ID[which]);
+  const activeBtn=which==='today'?todayButtons[0]:document.getElementById(TAB_BTN_ID[which]);
   if(activeBtn){const bar=activeBtn.parentElement,r=activeBtn.getBoundingClientRect(),b=bar.getBoundingClientRect();if(r.left<b.left)bar.scrollLeft+=r.left-b.left;else if(r.right>b.right)bar.scrollLeft+=r.right-b.right;}
 }
 document.getElementById("tabPlan").onclick=()=>showTab("plan");
@@ -5252,6 +5264,7 @@ function applyTabNames(){
   document.getElementById("tabOverview").textContent=tabNames.overview||TAB_DEFAULTS.overview;
   document.getElementById("tabNutrition").textContent=tabNames.nutrition||TAB_DEFAULTS.nutrition;
   document.getElementById("tabToday").textContent=tabNames.today||TAB_DEFAULTS.today;
+  todayButtons[0].textContent=tabNames.today&&tabNames.today!==TAB_DEFAULTS.today?tabNames.today:'Schedule';
   document.getElementById("tabWorkout").textContent=tabNames.workout||TAB_DEFAULTS.workout;
   document.getElementById("tabCal").textContent=tabNames.cal||TAB_DEFAULTS.cal;
   document.getElementById("tabNotes").textContent=tabNames.notes||TAB_DEFAULTS.notes;
@@ -5299,10 +5312,14 @@ function renderRoutineNav(which){
   const group=routineNavGroup(which);if(!group)return;
   routineNavMemory[group.id]=which;
   const bar=document.querySelector('.tabbar'),tabs=routineGroupTabs(group.id);
-  tabOrder.forEach(k=>{const btn=document.getElementById(TAB_BTN_ID[k]);btn.style.display=tabs.includes(k)&&which!=='plan'&&group.id!=='calendar'?'':'none';btn.setAttribute('aria-current',k===which?'page':'false');});
+  tabOrder.forEach(k=>{const btn=document.getElementById(TAB_BTN_ID[k]);btn.style.display=k!=='today'&&tabs.includes(k)&&which!=='plan'&&group.id!=='calendar'?'':'none';btn.setAttribute('aria-current',k===which?'page':'false');});
   document.querySelectorAll('[data-plan-period]').forEach(btn=>{btn.style.display=which==='plan'?'':'none';const on=btn.dataset.planPeriod===planPeriod;btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',String(on));});
+  for(const button of todayButtons){
+    button.style.display=tabs.includes('today')?'':'none';
+  }
+  renderTodayPanels(which==='today');
   bar.dataset.section=group.id;
-  bar.hidden=which!=='plan'&&tabs.length<2;
+  bar.hidden=which!=='plan'&&!tabs.includes('today')&&tabs.length<2;
   const nav=document.getElementById('primaryNav'),focused=nav.contains(document.activeElement)?document.activeElement.dataset.navGroup:null;
   nav.replaceChildren();
   ROUTINE_NAV_GROUPS.filter(g=>routineGroupTabs(g.id).length).forEach(g=>{
@@ -5352,7 +5369,7 @@ function buildTabPreferences(){
 }
 function applyTabOrder(){
   const bar=document.querySelector(".tabbar");
-  tabOrder.forEach(key=>{const btn=document.getElementById(TAB_BTN_ID[key]);if(btn)bar.appendChild(btn);});
+  tabOrder.forEach(key=>{const btn=document.getElementById(TAB_BTN_ID[key]);if(key==='today')bar.append(...todayButtons);if(btn)bar.appendChild(btn);});
   renderRoutineNav(tabOrder.find(k=>document.getElementById(TAB_BTN_ID[k]).classList.contains('on'))||startupTab);
 }
 applyTabOrder();
@@ -5551,6 +5568,11 @@ function installRoutineSwipe(){
   const dx=t.clientX-start.x,dy=t.clientY-start.y;
   if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.6||document.querySelector('dialog[open]'))return;
   if(start.tab==='plan'){const next=PLAN_PERIODS.indexOf(planPeriod)+(dx<0?1:-1);if(next>=0&&next<PLAN_PERIODS.length)selectPlanPeriod(PLAN_PERIODS[next]);return;}
+  if(start.tab==='today'&&((dx<0&&todayPanel==='schedule')||(dx>0&&todayPanel==='todos'))){
+    selectTodayPanel(dx<0?'todos':'schedule');
+    window.scrollTo({top:0,behavior:'instant'});
+    return;
+  }
   const order=routineGroupTabs(routineNavGroup(start.tab).id),next=order.indexOf(start.tab)+(dx<0?1:-1);
   if(next>=0&&next<order.length)showTab(order[next]);
  },{passive:true});
@@ -5558,7 +5580,7 @@ function installRoutineSwipe(){
 
 installRoutineSwipe();
 new ResizeObserver(entries=>{document.documentElement.style.setProperty('--routine-nav-height',entries[0].target.getBoundingClientRect().height+'px');}).observe(document.getElementById('primaryNav'));
-const APP_VERSION="OS v7.59"; // 体重の日平均・未記録日
+const APP_VERSION="OS v7.60"; // Todayの円グラフとToDoを分離、上タブ統一・Plan余白
 document.getElementById("verLabel").textContent=APP_VERSION;
 document.getElementById("verBar").textContent=APP_VERSION;
 render();

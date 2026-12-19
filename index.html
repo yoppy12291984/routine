@@ -342,36 +342,36 @@
 
 /* Plan and Health share the compact switcher above their content. */
 .tabbar:not([data-section=plan]) #wpPlanTools{display:none}
-.tabbar[data-section=plan],.tabbar[data-section=health]{gap:3px;align-items:center;margin:0 0 12px;padding:3px;border-radius:13px;background:var(--panel2)}
-.tabbar[data-section=plan]::before{content:"Plan";font-size:21px;font-weight:700;letter-spacing:-.5px;margin:0 auto 0 7px;padding-right:10px}
-.tabbar[data-section=plan] .period-tab,.tabbar[data-section=health] .tab{font-size:13px;border:0;min-width:0;flex:1 1 0;text-align:center;padding:8px 3px;border-radius:10px}
-.tabbar[data-section=plan] .period-tab{max-width:84px;min-width:51px}
+.tabbar[data-section=plan],.tabbar[data-section=health]{gap:3px;align-items:center;margin:0 0 5px;padding:2px;border-radius:10px;background:var(--panel)}
+
+.tabbar[data-section=plan] .period-tab,.tabbar[data-section=health] .tab{font-size:13px;border:0;min-width:0;flex:1 1 0;text-align:center;padding:6px 3px;border-radius:8px;min-height:36px}
+.tabbar[data-section=plan] .period-tab{min-width:51px}
 .tabbar[data-section=plan] .period-tab.on,.tabbar[data-section=health] .tab.on{background:var(--bg);color:var(--accent)}
-.tabbar #wpPlanTools{border:0;font:600 19px var(--sans);background:transparent;color:var(--ink-dim);flex:none;width:42px;min-height:44px;cursor:pointer}
+.tabbar #wpPlanTools{border:0;font:600 19px var(--sans);background:transparent;color:var(--ink-dim);flex:none;width:40px;min-height:36px;cursor:pointer}
 #wpRoutine{margin:0 0 20px}
-#wpRoutine .wp-nav{gap:2px;flex-wrap:nowrap;padding:0 0 9px}
-#wpRoutine .wp-nav>button{border:0;background:none;font-size:24px;color:var(--ink-dim);padding:0;width:40px}
+#wpRoutine .wp-nav{gap:2px;flex-wrap:nowrap;padding:0 0 5px}
+#wpRoutine .wp-nav>button{border:0;background:none;font-size:19px;color:var(--ink-dim);min-height:38px;padding:0;width:36px}
 #wpRoutine .wp-nav-center{flex:1;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px 8px}
-#wpRoutine .wp-nav-center strong{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
-#wpRoutine .wp-current,#wpRoutine .wp-domain{background:var(--panel);border:0;border-radius:9px;padding:5px 9px;min-height:36px;font:500 12px var(--sans)}
+#wpRoutine .wp-nav-center strong{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#wpRoutine .wp-current,#wpRoutine .wp-domain{background:var(--panel);border:0;border-radius:9px;padding:3px 6px;min-height:32px;font:500 12px var(--sans)}
 #wpRoutine .wp-domain{color:var(--ink-dim);max-width:92px}
-#wpRoutine .wp-focus{border:0;border-radius:14px;margin:0 0 11px;background:color-mix(in srgb,var(--accent2) 12%,var(--bg));padding:13px 16px}
-#wpRoutine .wp-focus>strong,#wpRoutine .wp-focus>h3{color:var(--accent2);font-size:12px;letter-spacing:.05em}
+#wpRoutine .wp-focus{border:0;border-radius:10px;margin:0 0 6px;background:var(--panel);padding:9px 12px}
+#wpRoutine .wp-focus>strong,#wpRoutine .wp-focus>h3{color:var(--iris);font-size:12px;letter-spacing:.05em}
 #wpRoutine .wp-focus>strong::before,#wpRoutine .wp-focus>h3::before{content:"✦";margin-right:7px}
-#wpRoutine .wp-focus ul{list-style:none;padding:0;margin:4px 0 0;font-size:15px;font-weight:600;line-height:1.6}
-#wpRoutine .wp-focus li+li{margin-top:5px}
+#wpRoutine .wp-focus ul{list-style:none;padding:0;margin:4px 0 0;font-size:13px;font-weight:400;line-height:1.55}
+#wpRoutine .wp-focus li+li{margin-top:3px}
 #wpRoutine .wp-grid{display:block}
-#wpRoutine .wp-day{display:grid;grid-template-columns:55px minmax(0,1fr);gap:8px;align-items:start;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:3px 0;background:transparent}
+#wpRoutine .wp-day{display:grid;grid-template-columns:47px minmax(0,1fr);gap:9px;align-items:start;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:2px 0;background:transparent}
 #wpRoutine .wp-day header{margin:0}
-#wpRoutine .wp-day header button{display:flex;align-items:baseline;justify-content:flex-start;gap:5px;padding:10px 2px;width:100%;border:0;background:none;text-align:left;font-size:12px;line-height:24px;color:var(--ink-dim)}
-#wpRoutine .wp-day header b{font:600 17px/24px var(--sans);font-variant-numeric:tabular-nums;color:var(--ink)}
+#wpRoutine .wp-day header button{display:flex;align-items:baseline;justify-content:flex-start;gap:5px;padding:7px 2px;min-height:38px;width:100%;border:0;background:none;text-align:left;font-size:12px;line-height:24px;color:var(--ink-dim)}
+#wpRoutine .wp-day header b{font:600 14px/24px var(--sans);font-variant-numeric:tabular-nums;color:var(--ink)}
 #wpRoutine .wp-today header :is(button,b){color:var(--accent)}
 #wpRoutine .wp-today header button{background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:10px;justify-content:center}
 #wpRoutine .wp-agenda{min-width:0}
 #wpRoutine .wp-agenda .wp-empty{font-size:12px;padding:12px 0;margin:0;line-height:20px;color:var(--ink-faint)}
 #wpRoutine .wp-load{border:0;margin:4px 0 0;padding:0;color:var(--ink-dim)}
-#wpRoutine .wp-compact-row>summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;min-height:44px;align-items:center;padding:9px 0}
-#wpRoutine .wp-compact-row .wp-row-title{grid-column:1;grid-row:1;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+#wpRoutine .wp-compact-row>summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;min-height:38px;align-items:center;padding:6px 0}
+#wpRoutine .wp-compact-row .wp-row-title{grid-column:1;grid-row:1;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 #wpRoutine .wp-time{grid-column:2;grid-row:1;text-align:right;max-width:104px;white-space:normal;font:12px/1.5 var(--mono);color:var(--ink-dim)}
 #wpRoutine .wp-compact-indicators{grid-column:3;grid-row:1}
 #wpRoutine .wp-compact-mark{color:var(--accent2);font:500 11px var(--sans)}
@@ -379,59 +379,101 @@
 #wpRoutine .wp-row-detail{padding:2px 0 12px}
 #wpRoutine .wp-row-actions button{min-height:40px;padding:5px 12px}
 #wpRoutine .wp-row-actions button:first-child{background:var(--accent2);color:var(--bg);border-color:transparent;font-weight:600}
-#wpRoutine .wp-section>h3,#wpRoutine .wp-period-title,#wpRoutine .wp-quarter>h3{margin:20px 0 6px;font-size:13px;color:var(--ink-dim)}
+#wpRoutine .wp-section>h3,#wpRoutine .wp-period-title,#wpRoutine .wp-quarter>h3{margin:14px 0 3px;font-size:12px;color:var(--sky)}
 #wpRoutine>details,#wpRoutine .wp-week-rollup,#wpRoutine .lp-goal{margin:0;padding:0;border:0;border-bottom:1px solid var(--line)}
 #wpRoutine .lp-goal:last-child{border:0}
-#wpRoutine .wp-week-rollup>summary,#wpRoutine .lp-goal>summary{display:flex;gap:10px;min-height:48px;align-items:center;justify-content:space-between}
-#wpRoutine .wp-week-rollup>summary strong,#wpRoutine .lp-goal>summary strong{flex:1;font-size:14px;font-weight:500;padding:7px 0}
+#wpRoutine .wp-week-rollup>summary,#wpRoutine .lp-goal>summary{display:flex;gap:10px;min-height:41px;align-items:center;justify-content:space-between}
+#wpRoutine .wp-week-rollup>summary strong,#wpRoutine .lp-goal>summary strong{flex:1;font-size:13px;font-weight:500;padding:5px 0}
 #wpRoutine .wp-week-rollup>summary i{font-style:normal}
 #wpRoutine .wp-week-rollup>summary span,#wpRoutine .lp-goal>summary span{font-size:12px;color:var(--ink-dim)}
 #wpRoutine .wp-week-rollup[open],#wpRoutine .lp-goal[open]{padding-bottom:12px}
 #wpRoutine>details:not(.wp-week-rollup)>summary{color:var(--ink-dim);font-size:13px}
 #wpRoutine>details:not(.wp-week-rollup)>summary:after{content:"⌄";margin-left:auto}
-@media(max-width:385px){
+@media(max-width:355px){
  #wpRoutine .wp-nav-center:has(.wp-domain) strong{width:100%;text-align:center}
  #wpRoutine .wp-nav-center:has(.wp-domain){gap:5px}
  #wpRoutine .wp-time{font-size:11px;max-width:76px}
  #wpRoutine .wp-day{grid-template-columns:50px minmax(0,1fr)}
 }
-@media(min-width:386px) and (max-width:480px){
+@media(min-width:356px) and (max-width:480px){
  #wpRoutine .wp-nav-center{gap:6px}
  #wpRoutine .wp-nav-center strong{font-size:14px}
  #wpRoutine .wp-domain{max-width:78px;padding:4px}
  #wpRoutine .wp-nav>button{width:34px}
 }
 @media(max-width:360px){
- .tabbar[data-section=plan]::before{font-size:18px;margin-left:3px}
- #wpRoutine .wp-time{max-width:48px}
+
+ #wpRoutine .wp-time{max-width:76px;font-size:11px}
  #wpRoutine .wp-compact-row>summary{gap:4px}
 }
 
+/* Use the same accents for work, family, health and learning in both themes. */
+:root{--sky:#8dc2ff;--iris:#bea8ff;--rose:#f3a4bc;--apricot:#f3b086;--aqua:#6ecfcd;--honey:#ecc674;--indigo:#98a8ff}
+html[data-theme=light]{--sky:#285ca1;--iris:#6948a9;--rose:#a33460;--apricot:#9a4e25;--aqua:#116e71;--honey:#885809;--indigo:#4e56ad}
+.tabbar[data-section=plan] [data-plan-period=week]{--tone:var(--sky)}
+.tabbar[data-section=plan] [data-plan-period=month]{--tone:var(--iris)}
+.tabbar[data-section=plan] [data-plan-period=year]{--tone:var(--honey)}
+.tabbar[data-section=plan] .period-tab.on{color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,var(--panel))}
+#wpRoutine :is([data-tone=medicine],[data-tone=work],[data-tone=calendar]){--tone:var(--sky)}
+#wpRoutine :is([data-tone=health],[data-tone=workout],[data-tone=bath]){--tone:var(--aqua)}
+#wpRoutine :is([data-tone=family],[data-tone=meal]){--tone:var(--rose)}
+#wpRoutine :is([data-tone=investment],[data-tone=todo]){--tone:var(--honey)}
+#wpRoutine :is([data-tone=growth],[data-tone=study]){--tone:var(--iris)}
+#wpRoutine :is([data-tone=life],[data-tone=rest]){--tone:var(--apricot)}
+#wpRoutine :is([data-tone=sleep],[data-tone=plan]){--tone:var(--indigo)}
+#wpRoutine .wp-week-focus{position:relative;padding:1px 11px 9px;background:linear-gradient(110deg,color-mix(in srgb,var(--iris) 9%,var(--panel)),var(--panel))}
+#wpRoutine .wp-week-focus button{display:flex;justify-content:space-between;align-items:center;min-height:33px;width:100%;border:0;background:none;color:var(--iris);padding:0}
+#wpRoutine .wp-week-focus:not(.expanded) button::after{content:"";position:absolute;inset:0;cursor:pointer}
+#wpRoutine .wp-week-focus button span{font-size:11px;color:var(--ink-dim)}
+#wpRoutine .wp-week-focus button strong::before{content:"✦";margin-right:6px}
+#wpRoutine .wp-week-focus ul{margin:0}
+#wpRoutine .wp-week-focus li{display:flex;align-items:baseline;gap:8px}
+#wpRoutine .wp-week-focus li::before{content:"";flex:none;width:6px;height:6px;background:var(--tone,var(--iris));border-radius:50%;align-self:flex-start;margin-top:7px}
+#wpRoutine .wp-week-focus:not(.expanded) li span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#wpRoutine .wp-week-focus:not(.expanded) li:nth-child(n+4){display:none}
+#wpRoutine .wp-week-focus.expanded li span{overflow-wrap:anywhere;white-space:pre-wrap}
+#wpRoutine .wp-time{color:var(--tone,var(--ink-dim))}
+#wpRoutine .wp-compact-row>summary .wp-row-title,#wpRoutine .lp-goal>summary strong{border-left:2px solid var(--tone,var(--indigo));padding-left:8px}
+#wpRoutine [data-state=suggested] .wp-compact-mark,#wpRoutine [data-state=suggested].lp-goal>summary span,#wpRoutine .wp-badge.ai{color:var(--iris)}
+#wpRoutine [data-state=accepted] .wp-compact-mark{color:var(--sky)}
+#wpRoutine [data-state=done] .wp-compact-mark{color:var(--aqua)}
+#wpRoutine .wp-load-note>summary{min-height:26px;color:var(--honey)}
+#wpRoutine .wp-load-note[data-load=light]>summary{color:var(--aqua)}
+#wpRoutine .wp-load-note[data-load=busy]>summary{color:var(--rose)}
+#wpRoutine .wp-row-actions button:first-child{color:var(--sky);border-color:transparent;background:color-mix(in srgb,var(--sky) 14%,var(--panel))}
+#wpRoutine .wp-row-actions button:nth-child(3){color:var(--rose)}
+#wpRoutine .wp-section{margin-top:8px}
+#wpRoutine .wp-today header button{border-radius:7px}
+#wpRoutine .wp-nav-center .wp-current,#wpRoutine .wp-today header :is(button,b){color:var(--honey)}
+#wpRoutine .wp-agenda .wp-empty{padding:9px 0}
+#wpRoutine .wp-past{margin-bottom:5px}
+#wpRoutine>details:not(.wp-week-rollup)>summary{font-size:12px;min-height:37px}
+
 /* END WEEKLY PLANNER CSS */
 /* BEGIN ROUTINE BRIDGE CSS */
-.rb-small{min-height:32px!important;padding:5px 9px!important;font-size:12px!important;margin:3px;white-space:nowrap}.rb-body{display:flex;flex-direction:column;gap:10px}.rb-body label{display:flex;flex-direction:column;gap:4px}.rb-body label:has(input[type=checkbox]){flex-direction:row}.rb-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0}.rb-line>span{flex:1;min-width:0;font-size:14px}.rb-line input[type=checkbox]{width:21px;height:21px}.rb-section{margin:12px 0;padding:8px 0;border-top:1px solid var(--line)}.rb-section h3{font-size:13px;color:var(--accent2);margin:5px 0}.rb-section small{font-size:11px;color:var(--ink-dim)}.rb-activity{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:13px var(--sans);padding:9px 0}.rb-row{padding:8px 0;border-bottom:1px solid var(--line)}.rb-row summary{font-size:14px;cursor:pointer}.rb-row p{font-size:12px;color:var(--ink-dim)}.rb-body p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.rb-small[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.rb-small{min-height:32px!important;padding:5px 9px!important;font-size:12px!important;margin:3px;white-space:nowrap}.rb-body{display:flex;flex-direction:column;gap:7px}.rb-body label{display:flex;flex-direction:column;gap:4px}.rb-body label:has(input[type=checkbox]){flex-direction:row}.rb-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0}.rb-line>span{flex:1;min-width:0;font-size:14px}.rb-line input[type=checkbox]{width:21px;height:21px}.rb-section{margin:12px 0;padding:8px 0;border-top:1px solid var(--line)}.rb-section h3{font-size:13px;color:var(--accent2);margin:5px 0}.rb-section small{font-size:11px;color:var(--ink-dim)}.rb-activity{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:13px var(--sans);padding:9px 0}.rb-row{padding:8px 0;border-bottom:1px solid var(--line)}.rb-row summary{font-size:14px;cursor:pointer}.rb-row p{font-size:12px;color:var(--ink-dim)}.rb-body p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.rb-small[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 
 /* Today — one daily list, with full rules available on demand. */
-#todayTasks{margin:18px 0 22px}
+#todayTasks{margin:5px 0 14px}
 #todayTasks .task-head,#todayTasks .todo-add,.task-options{display:flex;align-items:center;gap:10px}
-#todayTasks h2{font-size:19px;letter-spacing:.01em}
+#todayTasks h2{font-size:15px;letter-spacing:.01em}
 #todayTasks #progtxt,.task-options,.task-tools summary{font-size:12px;color:var(--ink-dim)}
 #todayTasks #progtxt{font-variant-numeric:tabular-nums}
 #todayTasks #manageBtn,#todayTasks #addBtn{cursor:pointer;border:0;border-radius:9px;font:600 13px var(--sans);white-space:nowrap}
-#todayTasks #manageBtn{color:var(--accent2);background:transparent;margin-left:auto;min-height:40px}
-#todayTasks .progtrack{margin:4px 0 13px;height:5px}
-#todayTasks #addBtn{padding:0 14px;background:var(--accent2);color:var(--bg);min-height:42px}
-#todayTasks .todo-add input,.todo-memo input{min-width:0;flex:1;margin:0;padding:10px 11px;background:var(--panel);color:var(--ink);font:16px var(--sans);border:1px solid var(--line);border-radius:9px;width:100%}
-#todayTasks .task-options{justify-content:space-between;min-height:38px}
+#todayTasks #manageBtn{color:var(--sky);background:transparent;margin-left:auto;min-height:34px;font-size:12px}
+#todayTasks .progtrack{margin:1px 0 8px;height:3px}
+#todayTasks #addBtn{padding:0 11px;background:var(--sky);color:var(--bg);min-height:37px}
+#todayTasks .todo-add input,.todo-memo input{min-width:0;flex:1;margin:0;padding:7px 9px;background:var(--panel);color:var(--ink);font:16px var(--sans);border:1px solid var(--line);border-radius:9px;width:100%}
+#todayTasks .task-options{justify-content:space-between;min-height:33px}
 .task-options label{display:flex;gap:6px;align-items:center;cursor:pointer}
 .task-options input,.task-check{accent-color:var(--accent2);cursor:pointer}
 #todayTasks:has(#hideDone:checked) :is(.todo-row.done,.todo-row.done+.todo-memo,li.done,.group:not(:has(li:not(.done))),.wp-routine-task:has(input:checked)){display:none}
-#todayTasks #groups .group{margin:10px 0 16px}
-#todayTasks .ghead{margin:0 0 4px;gap:7px}
+#todayTasks #groups .group{margin:5px 0 10px}
+#todayTasks .ghead{margin:0;gap:6px}
 #todayTasks .gsub{overflow-wrap:anywhere}
-#todayTasks .todo-row,#todayTasks li.item{border:0;border-radius:0;background:none;border-bottom:1px solid var(--line);margin:0;gap:10px;padding:0 2px;min-height:46px}
+#todayTasks .todo-row,#todayTasks li.item{border:0;border-radius:0;background:none;border-bottom:1px solid var(--line);margin:0;gap:10px;padding:0 2px;min-height:40px}
 #todayTasks li.item{cursor:default}
-#todayTasks .task-title{display:flex;gap:8px;align-items:center;text-align:left;cursor:pointer;flex:1;min-width:0;min-height:46px;background:none;color:var(--ink);border:0;padding:6px 0;font:inherit}
+#todayTasks .task-title{display:flex;gap:8px;align-items:center;text-align:left;cursor:pointer;flex:1;min-width:0;min-height:40px;background:none;color:var(--ink);border:0;padding:6px 0;font:inherit}
 #todayTasks .label,#todayTasks .tx,.rb-row summary{overflow-wrap:anywhere;min-width:0}
 #todayTasks .task-title small{font-size:11px;color:var(--ink-dim);max-width:42%;overflow-wrap:anywhere}
 #todayTasks .task-check{width:20px;height:20px;flex:none}
@@ -446,7 +488,7 @@
 .rb-body .task-save{min-height:44px;flex-shrink:0}
 .rb-body label:has(input[type=checkbox]){align-items:center;gap:8px}
 .rb-body label input[type=checkbox]{width:20px;height:20px}
-#todayTasks .todo-row .tx{min-height:44px;text-align:left;font:14px var(--sans);border:0;color:var(--ink);background:none;cursor:pointer;padding:6px 0}
+#todayTasks .todo-row .tx{min-height:40px;text-align:left;font:13px var(--sans);border:0;color:var(--ink);background:none;cursor:pointer;padding:6px 0}
 #todayTasks .todo-row.done .tx{color:var(--ink-faint)}
 #todayTasks input.task-check{position:relative;appearance:none;-webkit-appearance:none;display:grid;place-items:center;background:transparent;border:2px solid var(--ink-faint);border-radius:6px;margin:0;flex:none}
 #todayTasks input.task-check:checked{background:var(--accent2);border-color:var(--accent2)}
@@ -459,20 +501,20 @@
 /* Health Overview */
 #viewOverview{font-variant-numeric:tabular-nums}
 #viewOverview button{background:transparent;border:0;min-height:44px;color:var(--ink);font:inherit;cursor:pointer}
-#viewOverview h2{font-size:24px;letter-spacing:-.6px}
+#viewOverview h2{font-size:16px;letter-spacing:0}
 #viewOverview h3{font-size:15px}
-#viewOverview #hoAdd{border-radius:11px;background:var(--accent2);color:var(--bg);font-weight:600;font-size:14px;padding:0 16px}
+#viewOverview #hoAdd{min-height:36px;border-radius:9px;background:var(--accent2);color:var(--bg);font-weight:600;font-size:14px;padding:0 16px}
 .ho-line,.ho-date,.ho-summary,.ho-dates{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .ho-date{margin:8px 0;justify-content:center}
 #viewOverview .ho-date button{font-size:22px;min-width:40px;color:var(--ink-dim)}
 #viewOverview .ho-date button:last-child{font-size:13px;color:var(--accent)}
 .ho-date input{max-width:50%;min-width:0;color:var(--ink);background:var(--bg);border:0;min-height:40px;font:600 15px var(--sans);text-align:center}
 .ho-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-#viewOverview .ho-tiles button{padding:12px 14px;text-align:left;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+#viewOverview .ho-tiles button{padding:8px 11px;text-align:left;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
 #viewOverview .ho-tiles button[aria-pressed=true]{border-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 12%,var(--panel))}
 .ho-tiles span{display:block;color:var(--ink-dim);font-size:13px;line-height:20px}
 .ho-tiles [aria-pressed=true] span{color:var(--accent2);font-weight:700}
-.ho-tiles strong{font-size:22px;letter-spacing:-.6px;line-height:34px;overflow-wrap:anywhere}
+.ho-tiles strong{font-size:17px;letter-spacing:0;line-height:26px;overflow-wrap:anywhere}
 .ho-tiles em{font:500 15px/34px var(--sans);color:var(--ink-dim)}
 .ho-tiles small{font-size:12px;margin-left:5px;color:var(--ink-dim)}
 .ho-chart{margin-top:12px;border-radius:16px;padding:12px 15px 4px;background:var(--panel)}
@@ -497,6 +539,47 @@
 .ho-list button:after{content:'›';margin-left:auto;color:var(--ink-dim);padding-left:8px}
 #rbDialog .rb-body details label{margin-bottom:9px}
 @media(min-width:640px){.ho-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.ho-plot{height:165px}}
+
+/* Keep the date picker and its visible label in one control. */
+body{padding-top:10px}
+.syncbar{margin-bottom:6px;gap:7px}
+.syncbar,.syncbar .ver{font-size:11px}
+.syncbar #themeToggle{margin-inline:6px!important}
+.dnum{font-size:23px}
+.dwd,.calmonth{font-size:15px}
+#viewToday .top{gap:4px;align-items:center;margin:0}
+.day-picker{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:38px;font-size:15px;font-weight:600;white-space:nowrap}
+.day-picker svg{color:var(--ink-dim)}
+.day-picker:focus-within{outline:2px solid var(--sky);border-radius:5px}
+#tDatePick{position:absolute;inset:0;width:100%;height:100%;min-width:0;opacity:0;font-size:16px;cursor:pointer}
+#tDatePick::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;cursor:pointer}
+#tWdtag{color:var(--ink-dim);font-size:12px}
+#tWdtag[data-weekday="6"]{color:var(--sky)}
+#tWdtag[data-weekday="0"]{color:var(--rose)}
+#viewToday .controls{gap:3px}
+#viewToday .controls button{border:0;border-radius:7px;min-height:36px;min-width:35px;padding:4px 8px;font:600 13px var(--sans)}
+#viewToday .controls .nav{font-size:17px;background:none;color:var(--ink-dim)}
+#viewToday .dutybar{margin:4px 0;gap:7px}
+#viewToday .dutybar select{padding:4px 7px;font-size:13px;min-height:33px}
+#viewToday .streak{margin-left:auto;font-size:11px;color:var(--honey)}
+#todayTasks .todo-add input::placeholder{font-size:13px;color:var(--ink-dim);opacity:1}
+#todayTasks .gname{font-size:12px}
+#todayTasks .label{font-size:13px;line-height:1.5}
+#todayTasks .gdot{height:7px;width:7px}
+#todayTasks #groups .rb-small{font-size:11px!important;padding:4px 7px!important;color:var(--ink-dim);border:0;background:none}
+@media(max-width:355px){.day-picker{font-size:13px;gap:4px}#viewToday .controls button{min-width:32px}}
+#rbDialog{margin:auto}
+#rbDialog:has(.rb-rule){width:min(420px,calc(100vw - 32px));border-radius:13px}
+#rbDialog .rb-body{padding:9px 14px 14px}
+.rb-header{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#rbDialog .rb-header h2{font-size:15px;margin:0}
+#rbDialog .rb-header button{font-size:20px!important;line-height:1;width:36px;margin:0 -6px 0 0;color:var(--ink-dim);border:0;background:none}
+#rbDialog .rb-rule label{font-size:12px;color:var(--ink-dim)}
+#rbDialog .rb-rule label:not(:has(input[type=checkbox])){display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center}
+#rbDialog .rb-rule label:has(input[type=checkbox]){min-height:32px;flex-direction:row-reverse;justify-content:flex-end}
+#rbDialog .rb-rule :is(input:not([type=checkbox]),select){padding:6px 8px;min-height:36px}
+#rbDialog .rb-rule p{font-size:12px;line-height:1.55;color:var(--ink-dim);margin:0 0 3px}
+#rbDialog .rb-rule .task-save{min-height:38px;font:600 13px var(--sans);padding:5px;color:var(--bg);background:var(--sky);border:0}
 
 /* END ROUTINE BRIDGE CSS */
 </style>
@@ -531,18 +614,16 @@
 <div id="viewPlan" style="display:none"></div>
 <div id="viewToday" style="display:none">
   <div class="top">
-    <div class="datewrap">
-      <div class="dnum" id="tDnum">--</div>
-      <div class="dmeta">
-        <div class="dym" id="tDym">----.--</div>
-        <div class="dwd" id="tDwd">—<span class="wd" id="tWdtag"></span></div>
-      </div>
-    </div>
+    <label class="day-picker">
+      <span id="tDayLabel"></span><span id="tWdtag"></span>
+      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6h12M5 1v4m6-4v4"/></svg>
+      <input type="date" id="tDatePick" aria-label="日付を選択">
+    </label>
     <div class="controls">
-      <button class="nav" id="tPrev">‹</button>
+      <button class="nav" id="tPrev" aria-label="前日">‹</button>
       <button class="today" id="tTodayBtn">今日</button>
-      <button class="nav" id="tNext">›</button>
-      <input type="date" id="tDatePick">
+      <button class="nav" id="tNext" aria-label="翌日">›</button>
+
     </div>
   </div>
 <div class="dutybar">
@@ -1982,7 +2063,7 @@ async function lpFeedbackSync(guard=()=>{}){
  finally{lpSyncBusy=false;document.querySelectorAll('[data-lp-sync]').forEach(e=>e.textContent=lpMessage);wpRefreshAttention();}
 }
 function lpLinks(host,ids){for(const id of ids||[]){const parent=PeriodPlannerCore.find(wpStore,id);if(!parent){host.append(wpEl('p','関連目標は未受信：'+id,'wp-sub'));continue;}const b=wpButton((parent.plan.period==='year'?'年間':'月間')+'目標：'+parent.value.label+(parent.state==='dismissed'?'（見送り）':''),()=>{setSharedDate(new Date(parent.plan.periodStart+'T12:00:00'));showTab('plan');selectPlanPeriod(parent.plan.period);window.scrollTo(0,0);});b.className='lp-link';host.append(b);}}
-function lpGoalRow(k,e){const row=wpEl('details',undefined,'wp-row lp-goal');row.dataset.lpKey=e.key;
+function lpGoalRow(k,e){const row=wpEl('details',undefined,'wp-row lp-goal');row.dataset.lpKey=e.key;wpTone(row,e.value);row.dataset.state=e.state;
  const summary=wpEl('summary');summary.append(wpEl('strong',e.value.label,'wp-row-title'),wpEl('span',({suggested:'AI案',accepted:'採用',done:'完了',dismissed:'見送り'})[e.state]+' ⌄'));row.append(summary);const tags=wpEl('div',undefined,'wp-badges');tags.append(wpBadge('AI由来','ai'),wpBadge({suggested:'提案',accepted:'採用済み',done:'完了',dismissed:'見送り'}[e.state]));if(e.locked)tags.append(wpBadge('手動編集・再取込から保護'));if(e.value.domain)tags.append(wpBadge(WeeklyPlannerCore.DOMAINS[e.value.domain]));row.append(tags);if(e.value.target)row.append(wpEl('p','目安：'+e.value.target,'wp-sub'));lpLinks(row,e.value.parentGoalIds);
  const actions=wpEl('div',undefined,'wp-row-actions');if(e.state==='suggested')actions.append(wpButton('採用',()=>wpDo(()=>lpEdit(k,e.key,null,'accepted'))));if(e.state==='accepted')actions.append(wpButton('完了にする',()=>wpDo(()=>lpEdit(k,e.key,null,'done'))));if(e.state==='done')actions.append(wpButton('完了を戻す',()=>wpDo(()=>lpEdit(k,e.key,null,'accepted'))));if(e.state==='dismissed')actions.append(wpButton('提案に戻す',()=>wpDo(()=>lpEdit(k,e.key,null,'suggested'))));actions.append(wpButton('編集',()=>lpOpenEditor(k,e)));if(e.state!=='dismissed')actions.append(wpButton('見送る',()=>wpDo(()=>lpEdit(k,e.key,null,'dismissed'))));row.append(actions);
  if(e.value.id){const linked=Object.entries(wpStore.weeks).flatMap(([week,p])=>p.entries.filter(x=>(x.value.goalIds||[]).includes(e.value.id)&&x.state!=='dismissed').map(x=>({week,...x})));const children=Object.entries(PeriodPlannerCore.plans(wpStore)).flatMap(([key,p])=>p.entries.filter(x=>(x.value.parentGoalIds||[]).includes(e.value.id)&&x.state!=='dismissed').map(x=>({key,p,x})));if(linked.length||children.length){const d=wpEl('details');d.append(wpEl('summary','関連する計画 · 月間 '+children.length+'件 / 週間 '+linked.length+'件'));for(const c of children)d.append(wpButton(c.p.periodStart.slice(0,7)+' · '+c.x.value.label,()=>{setSharedDate(new Date(c.p.periodStart+'T12:00:00'));selectPlanPeriod('month');}));for(const x of linked)d.append(wpButton(x.week+' · '+x.value.label,()=>{setSharedDate(new Date(x.week+'T12:00:00'));selectPlanPeriod('week');}));row.append(d);}}
@@ -2102,8 +2183,14 @@ function wpTime(v,day){
 function wpJump(date,target='today'){
   setSharedDate(new Date(date+'T12:00:00'));showTab('today');window.scrollTo({top:0,behavior:'smooth'});
 }
+function wpTone(node,v){
+  const domain=v.domain&&v.domain!=='other'?v.domain:'';
+  const kind=v.kind==='todo'?'todo':v.origin==='Google'||v.origin==='Calendar'?'calendar':'plan';
+  node.dataset.tone=domain||(v.cat&&v.cat!=='other'?v.cat:kind);
+}
 function wpCompactRow(v,day,marker=''){
   const row=wpEl('details',undefined,'wp-row wp-compact-row'),summary=wpEl('summary');
+  wpTone(row,v);
   const indicators=wpEl('span',undefined,'wp-compact-indicators');
   if(marker){const badge=wpEl('span',marker,'wp-compact-mark');badge.title=marker==='AI'?'AIによる提案':marker;indicators.append(badge);}
   const arrow=wpEl('span','⌄','wp-expand');arrow.setAttribute('aria-hidden','true');indicators.append(arrow);
@@ -2111,7 +2198,7 @@ function wpCompactRow(v,day,marker=''){
   row.append(summary);return row;
 }
 function wpEntryRow(entry,day){
-  const v=entry.value,row=wpCompactRow(v,day,({suggested:'AI',accepted:'採用',done:'完了',dismissed:'見送り'})[entry.state]),body=wpEl('div',undefined,'wp-row-detail');row.dataset.wpKey=entry.key;row.dataset.wpWeek=entry.week;
+  const v=entry.value,row=wpCompactRow(v,day,({suggested:'AI',accepted:'採用',done:'完了',dismissed:'見送り'})[entry.state]),body=wpEl('div',undefined,'wp-row-detail');row.dataset.wpKey=entry.key;row.dataset.wpWeek=entry.week;row.dataset.state=entry.state;
   const tags=wpEl('div',undefined,'wp-badges');tags.append(wpBadge('AI由来','ai'),wpBadge(({suggested:'提案',accepted:'採用済み',done:'完了',dismissed:'見送り'})[entry.state],entry.state==='done'?'done':''),wpBadge(WeeklyPlannerCore.DOMAINS[v.domain]||'その他'));
   if(v.timeBasis==='proposed'&&v.kind==='plan')tags.append(wpBadge('時刻は提案'));
   if(entry.locked)tags.append(wpBadge('再取込から保護'));
@@ -2135,6 +2222,10 @@ function wpDayContent(box,date,legacy=true){
   for(const {v,e} of rows){
     if(e)box.append(wpEntryRow(e,date));else{
       const row=wpCompactRow(v,date,v.done?'完了':''),body=wpEl('div',undefined,'wp-row-detail');body.append(wpBadge(v.origin));
+      if(v.kind==='plan'&&v.ref){
+        const source=today[v.date]?.plan?.find(p=>p.id===v.ref);
+        if(source)wpTone(row,{...v,cat:source.cat});
+      }
       if(v.done)body.append(wpBadge('完了','done'));row.append(body);box.append(row);
     }
   }
@@ -2155,7 +2246,23 @@ function wpRender(){
     filters.value=wpFilter;filters.onchange=()=>{wpFilter=filters.value;wpRender();};
     nav.querySelector('.wp-nav-center').append(filters);host.append(nav);
     const focus=(doc?.entries||[]).filter(e=>e.value.kind==='focus'&&e.state!=='dismissed'&&wpMatches(e.value));
-    if(focus.length){const panel=wpEl('section',undefined,'wp-focus');panel.append(wpEl('strong',week===WeeklyPlannerCore.monday(wpTodayDate())?'今週の重点':'この週の重点'));const ul=wpEl('ul');focus.forEach(e=>ul.append(wpEl('li',e.value.label)));panel.append(ul);host.append(panel);}
+    if(focus.length){
+      const panel=wpEl('section',undefined,'wp-focus wp-week-focus'),list=wpEl('ul');
+      list.id='wpFocusList';
+      const title=week===WeeklyPlannerCore.monday(wpTodayDate())?'今週の重点':'この週の重点';
+      const toggle=wpButton('',()=>{
+        const expanded=toggle.getAttribute('aria-expanded')!=='true';
+        toggle.setAttribute('aria-expanded',String(expanded));
+        panel.classList.toggle('expanded',expanded);hint.textContent=expanded?'折りたたむ':'全文を見る';
+      });
+      const hint=wpEl('span','全文を見る');
+      toggle.setAttribute('aria-controls',list.id);toggle.setAttribute('aria-expanded','false');
+      toggle.append(wpEl('strong',title+' · '+focus.length),hint);
+      for(const e of focus){
+        const li=wpEl('li');wpTone(li,e.value);li.append(wpEl('span',e.value.label));list.append(li);
+      }
+      panel.append(toggle,list);host.append(panel);
+    }
     const grid=wpEl('div',undefined,'wp-grid'),past=wpEl('div',undefined,'wp-grid'),now=wpTodayDate(),currentWeek=week===WeeklyPlannerCore.monday(now);
     for(let i=0;i<7;i++){
       const d=WeeklyPlannerCore.shift(week,i),card=wpEl('section',undefined,'wp-day'+(d===now?' wp-today':''));card.dataset.date=d;
@@ -2166,7 +2273,7 @@ function wpRender(){
       header.append(dayButton);card.append(header);
       const rows=wpEl('div',undefined,'wp-agenda');card.append(rows);
       if(duties[d])rows.append(wpEl('p','勤務：'+duties[d],'wp-load'));
-      const load=doc?.entries.find(e=>e.key==='load:'+d);if(load){const note=wpEl('details',undefined,'wp-load-note');note.append(wpEl('summary','負荷：'+({light:'軽め',normal:'通常',busy:'多め'})[load.value.level]),wpEl('p',load.value.label,'wp-sub'));rows.append(note);}
+      const load=doc?.entries.find(e=>e.key==='load:'+d);if(load){const note=wpEl('details',undefined,'wp-load-note');note.dataset.load=load.value.level;note.append(wpEl('summary','負荷：'+({light:'軽め',normal:'通常',busy:'多め'})[load.value.level]),wpEl('p',load.value.label,'wp-sub'));rows.append(note);}
       wpDayContent(rows,d);(currentWeek&&d<now?past:grid).append(card);
     }
     host.append(grid);
@@ -2673,7 +2780,15 @@ function rbStatus(){document.querySelectorAll('[data-rb-status]').forEach(e=>e.t
 function rbPlanningContext(){return {at:new Date().toISOString(),scope:'this-device',weeks:Object.fromEntries(Object.entries(wpStore.weeks||{}).map(([k,v])=>[k,{planId:v.planId,importRevision:v.importRevision,entries:v.entries}])),periods:Object.fromEntries(Object.entries(PeriodPlannerCore.plans(wpStore)).map(([k,v])=>[k,{planId:v.planId,importRevision:v.importRevision,entries:v.entries}]))};}
 function rbButton(text,fn){const b=document.createElement('button');b.type='button';b.className='btn-ghost rb-small';b.textContent=text;b.onclick=fn;return b;}
 function rbText(tag,text){const e=document.createElement(tag);e.textContent=text;return e;}
-function rbDialog(title){let d=document.getElementById('rbDialog');if(!d){d=document.createElement('dialog');d.id='rbDialog';d.className='wp-modal';document.body.append(d);}d.replaceChildren();const body=document.createElement('div');body.className='wp-modal-body rb-body';body.append(rbText('h2',title));d.append(body);body.append(rbButton('閉じる',()=>d.close()));d.showModal();return {d,body};}
+function rbDialog(title){
+ let d=document.getElementById('rbDialog');
+ if(!d){d=document.createElement('dialog');d.id='rbDialog';d.className='wp-modal';document.body.append(d);}
+ const body=rbText('div',''),head=rbText('header',''),heading=rbText('h2',title),close=rbButton('×',()=>d.close());
+ body.className='wp-modal-body rb-body';head.className='rb-header';heading.id='rbTitle';
+ d.setAttribute('aria-labelledby',heading.id);close.setAttribute('aria-label','閉じる');
+ head.append(heading,close);body.append(head);d.replaceChildren(body);d.showModal();
+ return {d,body};
+}
 function rbField(body,label,type,value,options){const row=document.createElement('label');row.textContent=label;const input=document.createElement(options?'select':type==='textarea'?'textarea':'input');if(options)for(const [key,text] of Object.entries(options)){const o=document.createElement('option');o.value=key;o.textContent=text;input.append(o);}else if(type!=='textarea')input.type=type;input.value=value??'';row.append(input);body.append(row);return input;}
 function rbDownload(name,value){const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function rbLocal(type,targetId,action,data,opts={}){
@@ -2693,13 +2808,14 @@ function rbEffectiveDate(it){
 }
 function rbRuleEditor(it,fromManager=false){
  const {d,body}=rbDialog(it?'ルーチンを編集':'ToDo・ルーチンを追加');
+ body.classList.add('rb-rule');
  const date=iso(tCur),effective=rbEffectiveDate(it),current=it?RoutineBridgeCore.itemAt(it,effective):null;
  const draft=document.getElementById('todoInput');
  const base=it?effective:date,parts=base.split('-').map(Number);
  const r=current?.rule||{freq:it?({daily:'week',weekly:'week',monthly:'month',yearly:'year',once:'once'}[it.freq]||'day'):fromManager?'day':'once',
    startDate:it?.once||base,days:it?.freq==='daily'?[1,2,3,4,5]:it?.days,monthDay:it?.dom?.[0]||it?.ymd?.[1],month:it?.ymd?.[0]};
  const label=rbField(body,'内容','text',it?current.label:fromManager?'':draft.value.trim());
- const change=it?rbField(body,'繰り返し条件も変更する','checkbox'):null;
+ const change=it?rbField(body,'繰り返しを変更する','checkbox'):null;
  const freq=rbField(body,'繰り返し','',r.freq,{once:'なし（この日だけ）',day:'毎日・数日ごと',week:'毎週・曜日指定',month:'毎月',year:'毎年'});
  const group=rbField(body,'分類','',current?.group||GROUPS[0]?.id,Object.fromEntries(GROUPS.map(g=>[g.id,g.name])));
  const start=rbField(body,'開始日','date',r.startDate);
@@ -2731,7 +2847,10 @@ function rbRuleEditor(it,fromManager=false){
  }
  if(change)change.onchange=visibility;
  freq.onchange=ordinal.onchange=interval.oninput=visibility;visibility();
- if(it)body.append(rbText('p','変更は '+effective+' 以降に適用されます。条件を変更しない場合は、元の曜日・期間・停止状態を保ちます。'));
+ if(it){
+   group.parentElement.after(change.parentElement);
+   body.append(rbText('p',effective.replaceAll('-','/')+' 以降に反映。条件を変えなければ、曜日・期間・停止状態はそのままです。'));
+ }
  const save=rbButton('保存',()=>{
    const text=label.value.trim();if(!text){label.focus();return;}
    const data={label:text,group:group.value,domain:current?.domain||'other'};
@@ -2761,7 +2880,7 @@ function rbRuleEditor(it,fromManager=false){
      d.close();
    }
  });
- save.className='btn-primary task-save';body.append(save);label.focus();
+ save.className='btn-primary task-save';body.append(save);if(!it)label.focus();
 }
 function rbRules(){
  const {d,body}=rbDialog('ルーチン管理');
@@ -3668,13 +3787,9 @@ function hm2min(s){if(!s)return null;const[a,b]=s.split(":").map(Number);return 
 function durMin(p){let a=hm2min(p.start),b=hm2min(p.end);if(a==null||b==null)return 0;if(b<a)b+=1440;return b-a;}
 function tRender(){
   const key=iso(tCur);const d=tData(key);
-  document.getElementById("tDnum").textContent=tCur.getDate();
-  document.getElementById("tDym").textContent=tCur.getFullYear()+"."+String(tCur.getMonth()+1).padStart(2,"0");
-  const names=["日曜","月曜","火曜","水曜","木曜","金曜","土曜"],wd=tCur.getDay();
-  document.getElementById("tDwd").firstChild.textContent=names[wd];
-  const tag=document.getElementById("tWdtag");tag.textContent=WD[wd];
-  tag.style.background=(wd===0)?"rgba(217,143,176,.18)":(wd===6)?"rgba(127,176,192,.18)":"rgba(127,150,170,.15)";
-  tag.style.color=(wd===0)?"#d98fb0":(wd===6)?"#7fb0c0":"#9fb8c8";
+  const wd=tCur.getDay();
+  document.getElementById('tDayLabel').textContent=tCur.getFullYear()+'年'+(tCur.getMonth()+1)+'月'+tCur.getDate()+'日';
+  const tag=document.getElementById('tWdtag');tag.textContent=WD[wd];tag.dataset.weekday=wd;
   document.getElementById("tDatePick").value=key;
   // todo
   const tl=document.getElementById("todoList");tl.innerHTML="";
@@ -5246,7 +5361,7 @@ function installRoutineSwipe(){
 
 installRoutineSwipe();
 new ResizeObserver(entries=>{document.documentElement.style.setProperty('--routine-nav-height',entries[0].target.getBoundingClientRect().height+'px');}).observe(document.getElementById('primaryNav'));
-const APP_VERSION="OS v7.54"; // Planの週間リスト・Health Overview
+const APP_VERSION="OS v7.55"; // 日付・編集欄の小型化とPlanの分野別配色
 document.getElementById("verLabel").textContent=APP_VERSION;
 document.getElementById("verBar").textContent=APP_VERSION;
 render();

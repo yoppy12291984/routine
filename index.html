@@ -479,7 +479,11 @@ html[data-theme=light]{--sky:#285ca1;--iris:#6948a9;--rose:#a33460;--apricot:#9a
 #todayTasks .task-title{display:flex;gap:8px;align-items:center;text-align:left;cursor:pointer;flex:1;min-width:0;min-height:40px;background:none;color:var(--ink);border:0;padding:6px 0;font:inherit}
 #todayTasks .label,#todayTasks .tx,.rb-row summary{overflow-wrap:anywhere;min-width:0}
 #todayTasks .task-title small{font-size:11px;color:var(--ink-dim);max-width:42%;overflow-wrap:anywhere}
-#todayTasks .task-check{width:20px;height:20px;flex:none}
+#scheduleTasks .tsec-h{margin-bottom:0}
+#scheduleTasks label{display:flex;align-items:center;gap:10px;min-height:40px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5;cursor:pointer}
+#scheduleTasks label span{min-width:0;overflow-wrap:anywhere}
+#scheduleTasks input:checked+span{text-decoration:line-through;color:var(--ink-dim)}
+:is(#todayTasks,#scheduleTasks) .task-check{width:20px;height:20px;flex:none}
 #todayTasks .rm{width:36px;min-height:40px}
 #todayTasks .todo-memo input{margin:8px 0}
 #todayTasks #skippedTasks button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
@@ -493,10 +497,10 @@ html[data-theme=light]{--sky:#285ca1;--iris:#6948a9;--rose:#a33460;--apricot:#9a
 .rb-body label input[type=checkbox]{width:20px;height:20px}
 #todayTasks .todo-row .tx{min-height:40px;text-align:left;font:13px var(--sans);border:0;color:var(--ink);background:none;cursor:pointer;padding:6px 0}
 #todayTasks .todo-row.done .tx{color:var(--ink-faint)}
-#todayTasks input.task-check{position:relative;appearance:none;-webkit-appearance:none;display:grid;place-items:center;background:transparent;border:2px solid var(--ink-faint);border-radius:6px;margin:0;flex:none}
-#todayTasks input.task-check:checked{background:var(--accent2);border-color:var(--accent2)}
-#todayTasks input.task-check:checked::after{content:"";width:5px;height:10px;border:solid var(--bg);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
-#todayTasks input.task-check::before{content:"";position:absolute;inset:-10px}
+:is(#todayTasks,#scheduleTasks) input.task-check{position:relative;appearance:none;-webkit-appearance:none;display:grid;place-items:center;background:transparent;border:2px solid var(--ink-faint);border-radius:6px;margin:0;flex:none}
+:is(#todayTasks,#scheduleTasks) input.task-check:checked{background:var(--accent2);border-color:var(--accent2)}
+:is(#todayTasks,#scheduleTasks) input.task-check:checked::after{content:"";width:5px;height:10px;border:solid var(--bg);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+:is(#todayTasks,#scheduleTasks) input.task-check::before{content:"";position:absolute;inset:-10px}
 #todayTasks .task-options label{min-height:36px}
 #todayTasks #groups .rb-small{min-height:36px!important;margin:0}
 #rbDialog .rb-body input:not([type=checkbox]),#rbDialog .rb-body select{font-size:16px;min-width:0;width:100%}
@@ -807,6 +811,11 @@ html.rb-locked body{position:fixed;inset-inline:0;top:var(--rb-page-top);width:1
     </div>
     <div id="planList"></div>
   </div>
+
+  <section class="tsection" id="scheduleTasks" aria-labelledby="scheduleTasksTitle" hidden>
+    <h2 class="tsec-h" id="scheduleTasksTitle">ToDo</h2>
+    <div id="scheduleTaskList"></div>
+  </section>
 
   <div class="tsection reminders">
     <div class="tsec-h">心がけ</div>
@@ -2398,6 +2407,15 @@ function wpRender(){
     wpRenderLongRange(host,planPeriod);
   }
 }
+function wpTodoCheck(entry){
+  const check=wpEl('input');check.type='checkbox';check.checked=entry.state==='done';check.disabled=entry.state==='dismissed';
+  check.onchange=()=>{
+    const state=check.checked?'done':'accepted';
+    check.disabled=true;
+    wpDo(()=>wpCommit(s=>WeeklyPlannerCore.edit(s,entry.week,entry.key,null,state)));
+  };
+  return check;
+}
 function wpRenderRoutineTodos(){
   const host=document.getElementById('wpRoutineTodos');if(!host)return;host.replaceChildren();
   const date=iso(tCur),week=WeeklyPlannerCore.monday(date);
@@ -2407,8 +2425,7 @@ function wpRenderRoutineTodos(){
   const active=entries.filter(e=>e.state!=='dismissed'),removed=entries.filter(e=>e.state==='dismissed');
   function row(entry){
     const el=wpEl('article',undefined,'wp-routine-task');el.dataset.wpTodoKey=entry.key;el.dataset.wpWeek=entry.week;
-    const label=wpEl('label'),check=wpEl('input');check.type='checkbox';check.checked=entry.state==='done';check.disabled=entry.state==='dismissed';
-    check.onchange=()=>wpDo(()=>wpCommit(s=>WeeklyPlannerCore.edit(s,entry.week,entry.key,null,check.checked?'done':'accepted')));
+    const label=wpEl('label'),check=wpTodoCheck(entry);
     label.append(check,wpEl('span',entry.value.label));el.append(label);
     const actions=wpEl('div',undefined,'wp-row-actions'),badge=wpBadge(entry.state==='suggested'?'AI':entry.state==='done'?'完了':entry.state==='dismissed'?'削除済み':'採用済み');
     if(entry.state==='suggested'){badge.title='AIによる提案';badge.setAttribute('aria-label','AIによる提案');}actions.append(badge);
@@ -3353,7 +3370,52 @@ function rbHealthEditor(record,date){
 }
 
 /* END ROUTINE BRIDGE */
-function updateTaskProgress(key=iso(cur),due=allItems().filter(it=>dueToday(it,cur))){
+function singleTaskCheck(t){
+  const check=document.createElement('input');check.type='checkbox';check.className='check task-check';
+  check.checked=!!t.done;check.setAttribute('aria-label',t.text);
+  check.onchange=()=>{t.done=check.checked;tSave();tRender();};
+  return check;
+}
+function routineTaskCheck(it,key){
+  const cb=document.createElement('input');cb.type='checkbox';cb.className='task-check';
+  const isDone=!!checks[key]?.[it.id];
+  cb.checked=isDone;cb.setAttribute('aria-label',it.label);
+  cb.onchange=()=>{
+    if(rbMeta&&!it.cal){
+      const source=items.find(x=>x.id===it.id);
+      if(!rbOccurrence(source,key,cb.checked?'complete':'reopen'))cb.checked=isDone;
+    }else toggle(key,it.id);
+  };
+  return cb;
+}
+function todayTaskGroups(key){
+  const groups=GROUPS.map(group=>({...group,list:[]}));
+  const other={id:null,name:'その他',color:'#5fb3a3',list:[]};
+  for(const item of allItems()){
+    if(!dueToday(item,cur))continue;
+    const it=rbMeta&&!item.cal?RoutineBridgeCore.itemAt(item,key):item;
+    (groups.find(g=>g.id===it.group)||other).list.push(it);
+  }
+  return groups.concat(other).filter(g=>g.list.length);
+}
+function renderScheduleTasks(key,singles,due,planned){
+  const rows=document.createDocumentFragment();
+  const hide=document.getElementById('hideDone').checked;
+  function add(check,text){
+    if(hide&&check.checked)return;
+    const label=document.createElement('label'),title=document.createElement('span');
+    check.classList.add('task-check');
+    title.textContent=text;
+    label.append(check,title);rows.append(label);
+  }
+  for(const t of singles)add(singleTaskCheck(t),t.text);
+  for(const it of due)add(routineTaskCheck(it,key),it.label);
+  for(const entry of planned)add(wpTodoCheck(entry),entry.value.label);
+  document.getElementById('scheduleTasks').hidden=!rows.childElementCount;
+  document.getElementById('scheduleTaskList').replaceChildren(rows);
+}
+function updateTaskProgress(key=iso(cur),groups=todayTaskGroups(key)){
+  const due=groups.flatMap(g=>g.list);
   const singles=today[key]?.todo||[],dayChecks=checks[key]||{};
   const planned=WeeklyPlannerCore.forDate(wpStore,key).filter(e=>e.value.kind==='todo');
   const total=singles.length+due.length+planned.length;
@@ -3363,6 +3425,7 @@ function updateTaskProgress(key=iso(cur),due=allItems().filter(it=>dueToday(it,c
   document.getElementById("progtxt").textContent=`${done} / ${total} 完了`;
   document.getElementById("progpct").textContent=pct+"%";
   document.getElementById('taskEmpty').hidden=total!==0;
+  renderScheduleTasks(key,singles,due,planned);
 }
 function render(){
   if(questVisible)rqMigrateLegacy();
@@ -3370,14 +3433,11 @@ function render(){
   document.getElementById("duty").value=duties[key]||"";
 
   const dayChecks=checks[key]||{};
-  const due=allItems().filter(it=>dueToday(it,cur)).map(it=>rbMeta&&!it.cal?RoutineBridgeCore.itemAt(it,key):it);
+  const groups=todayTaskGroups(key);
   const cont=document.getElementById("groups");cont.innerHTML="";
-  updateTaskProgress(key,due);
-  const groups=GROUPS.slice();
-
-  if(due.some(it=>!groups.some(g=>g.id===it.group)))groups.push({id:null,name:'その他',color:'#5fb3a3'});
+  updateTaskProgress(key,groups);
   groups.forEach(gr=>{
-    const list=due.filter(it=>gr.id===null?!GROUPS.some(g=>g.id===it.group):it.group===gr.id);if(!list.length)return;
+    const list=gr.list;
     const wrap=document.createElement("div");wrap.className="group";
     const h=document.createElement("div");h.className="ghead";
     h.innerHTML=`<span class="gdot" style="background:${safeColor(gr.color)}"></span>
@@ -3388,14 +3448,8 @@ function render(){
     list.forEach(it=>{
       const isDone=!!dayChecks[it.id];
       const li=document.createElement('li');li.className='item'+(isDone?' done':'');
-      const cb=document.createElement('input');cb.type='checkbox';cb.checked=isDone;cb.className='task-check';
-      cb.setAttribute('aria-label',it.label);
+      const cb=routineTaskCheck(it,key);
       const source=items.find(x=>x.id===it.id);
-      cb.onchange=()=>{
-        if(rbMeta&&!it.cal){
-          if(!rbOccurrence(source,key,cb.checked?'complete':'reopen'))cb.checked=isDone;
-        }else toggle(key,it.id);
-      };
       const title=document.createElement('button');title.type='button';title.className='task-title';
       const label=document.createElement('span');label.className='label';label.textContent=it.label;
       const badge=document.createElement('small');badge.textContent=it.cal?(it.note||'予定'):(it.freq==='once'?'':'↻ ')+freqLabel(it);
@@ -3999,12 +4053,10 @@ function tRender(){
   const tl=document.getElementById("todoList");tl.innerHTML="";
   d.todo.forEach((t,i)=>{
     const row=document.createElement("div");row.className="todo-row"+(t.done?" done":"");
-    const check=document.createElement('input');check.type='checkbox';check.className='check task-check';
-    check.checked=!!t.done;check.setAttribute('aria-label',t.text);
+    const check=singleTaskCheck(t);
     const title=rbText('button',t.text);title.className='tx';title.setAttribute('aria-expanded',String(todoOpen.has(t.id||i)));
     const remove=rbText('button','×');remove.className='rm';remove.setAttribute('aria-label',t.text+'を削除');
     row.append(check,title,remove);
-    check.onchange=()=>{t.done=check.checked;tSave();tRender();};
     row.querySelector(".tx").onclick=()=>{
       if(todoOpen.has(t.id||i))todoOpen.delete(t.id||i);else todoOpen.add(t.id||i);
       tRender();
@@ -4013,7 +4065,7 @@ function tRender(){
     tl.appendChild(row);
     if(todoOpen.has(t.id||i)){
       const name=document.createElement('input');name.value=t.text;name.setAttribute('aria-label','ToDoを編集');
-      name.onchange=()=>{name.value=name.value.trim()||t.text;t.text=name.value;title.textContent=t.text;check.setAttribute('aria-label',t.text);remove.setAttribute('aria-label',t.text+'を削除');tSave();};
+      name.onchange=()=>{name.value=name.value.trim()||t.text;t.text=name.value;title.textContent=t.text;check.setAttribute('aria-label',t.text);remove.setAttribute('aria-label',t.text+'を削除');tSave();updateTaskProgress();};
       const md=document.createElement("div");md.className="todo-memo";
       md.append(name);
       const ta=document.createElement("textarea");ta.rows=3;ta.value=t.memo||"";ta.placeholder="ここに具体的な内容を書けます（例：〇〇の本を読む、△△を調べる）";
@@ -4073,7 +4125,7 @@ document.getElementById('todoInput').onkeydown=e=>{
 };
 const hideDone=document.getElementById('hideDone');
 hideDone.checked=load('routine_today_hide_done',false)===true;
-hideDone.onchange=()=>lset('routine_today_hide_done',hideDone.checked);
+hideDone.onchange=()=>{lset('routine_today_hide_done',hideDone.checked);updateTaskProgress();};
 document.getElementById("tReflection").onchange=e=>{tData(iso(tCur)).reflection=e.target.value;tSave();};
 
 /* plan add/edit */
@@ -5580,7 +5632,7 @@ function installRoutineSwipe(){
 
 installRoutineSwipe();
 new ResizeObserver(entries=>{document.documentElement.style.setProperty('--routine-nav-height',entries[0].target.getBoundingClientRect().height+'px');}).observe(document.getElementById('primaryNav'));
-const APP_VERSION="OS v7.60"; // Todayの円グラフとToDoを分離、上タブ統一・Plan余白
+const APP_VERSION="OS v7.61"; // Scheduleの心がけの直前に当日のToDoを表示
 document.getElementById("verLabel").textContent=APP_VERSION;
 document.getElementById("verBar").textContent=APP_VERSION;
 render();

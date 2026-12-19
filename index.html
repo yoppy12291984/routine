@@ -248,9 +248,7 @@
   .rem-item .rm{background:none;border:none;color:var(--ink-faint);cursor:pointer;font-size:16px;flex:none}
   .rem-empty{color:var(--ink-faint);font-size:13px;padding:8px 2px}
   .tabview{margin:0 -14px;padding:14px 14px 8px;border-radius:14px}
-  .vw-training{background:#181210}
   .vw-cal{background:#0f1a2e}
-  html[data-theme="light"] .vw-training{background:#f6ede0}
   html[data-theme="light"] .vw-cal{background:#e9eef6}
 #viewPlan,#viewOverview,#viewToday,#viewWorkout,#viewCal,#viewNotes,#viewInvest,#viewPacking,#viewLife,#viewNutrition,#viewAdventure{min-height:calc(100vh - 125px);min-height:calc(100dvh - 125px)}
 #routineQuest[hidden]{display:none}
@@ -265,7 +263,7 @@
 .rq-celebrate{position:fixed;inset:0;z-index:12000;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 50% 35%,#384a5bea,#090c11f5);text-align:center}.rq-celebrate-card{width:min(88vw,380px);padding:24px 18px;border:3px solid #efc66f;border-radius:20px;background:linear-gradient(145deg,#202a35,#34303b);box-shadow:0 18px 60px #000b;color:#fff;animation:rq-pop .7s cubic-bezier(.2,.9,.25,1.2)}.rq-celebrate-card h2{margin:0;color:#f4d489;font-size:38px;letter-spacing:.08em}.rq-celebrate-card img{width:132px;height:132px;object-fit:contain}.rq-celebrate-card p{line-height:1.7}.rq-celebrate-card button{min-height:44px;padding:9px 24px;border:1px solid #f5dda5;border-radius:999px;background:#d8a64e;color:#17120a;font-weight:800;cursor:pointer}@keyframes rq-pop{from{opacity:0;transform:translateY(50px) scale(.78)}to{opacity:1;transform:none}}
 @media(max-width:600px){.rq-board{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:5px}}@media(max-width:430px){.rq-head{grid-template-columns:76px minmax(0,1fr) auto;gap:8px}.rq-hero{width:76px;height:96px}.rq-space{border-radius:3px}.rq-title{font-size:17px}}@media(prefers-reduced-motion:reduce){.rq-celebrate-card{animation:none}}
 .rq-space.current .rq-event{display:none}
-.nutrition-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.nutrition-grid .nutrition-day{min-height:76px;padding:8px 3px;border:1px solid var(--line);border-radius:10px;background:var(--surface,var(--bg));color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:5px}.nutrition-day strong{font-size:13px}.nutrition-day small{font-size:10px;color:var(--ink-muted)}.nutrition-day.selected{border-color:var(--accent,#5fb3a3);box-shadow:inset 0 0 0 1px var(--accent,#5fb3a3)}.nutrition-weekday{text-align:center;font-size:12px;padding:6px}.nutrition-entry{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}.nutrition-entry p{white-space:pre-wrap;overflow-wrap:anywhere}.nutrition-entry button{margin-right:8px}@media(max-width:400px){.nutrition-grid{gap:3px}.nutrition-grid .nutrition-day{min-height:68px}.nutrition-day strong{font-size:11px}}
+
 /* Adventure — original woodland RPG */
 .adv-story p.adv-story-update{color:#e1ca91;min-height:0;font-size:10px;margin-top:8px}
 @media(max-width:599px){#viewAdventure.adv-in-battle .adv-header{padding:10px 14px 6px}.adv-in-battle .adv-header h2{font-size:20px}.adv-in-battle .adv-header .adv-eyebrow{font-size:7px;margin-bottom:4px}.adv-in-battle .adv-header p:not(.adv-eyebrow){display:none}.adv-in-battle .adv-level b{font-size:24px}.adv-in-battle .adv-level small{font-size:8px}.adv-in-battle .adv-xp-note{margin:4px 16px 8px;font-size:8px}.adv-in-battle .adv-battle-toolbar{margin-bottom:7px}.adv-in-battle .adv-arena{height:160px}.adv-in-battle .adv-enemy{height:85px;width:70px;bottom:22px}.adv-in-battle .adv-enemy.boss{height:116px;width:100px;bottom:18px}.adv-in-battle .adv-actor{height:64px;width:53px}.adv-in-battle .adv-allies{bottom:10px}.adv-in-battle .adv-moon{width:28px;height:28px;top:13px}.adv-in-battle .adv-enemy-bars{padding:7px 4px 9px}.adv-in-battle .adv-party{margin-bottom:8px}.adv-in-battle .adv-party-card{padding:8px}.adv-in-battle .adv-name{margin-bottom:3px}.adv-in-battle .adv-bar-label{margin-top:4px}.adv-in-battle .adv-command{padding:9px}.adv-in-battle .adv-command-status{margin:7px 0}.adv-in-battle .adv-skills button{min-height:44px!important;padding:7px 9px!important}.adv-in-battle .adv-log{margin-top:9px;padding:7px 10px}}
@@ -498,47 +496,139 @@ html[data-theme=light]{--sky:#285ca1;--iris:#6948a9;--rose:#a33460;--apricot:#9a
 #todayTasks #groups .rb-small{min-height:36px!important;margin:0}
 #rbDialog .rb-body input:not([type=checkbox]),#rbDialog .rb-body select{font-size:16px;min-width:0;width:100%}
 
-/* Health Overview */
-#viewOverview{font-variant-numeric:tabular-nums}
-#viewOverview button{background:transparent;border:0;min-height:44px;color:var(--ink);font:inherit;cursor:pointer}
-#viewOverview h2{font-size:16px;letter-spacing:0}
-#viewOverview h3{font-size:15px}
-#viewOverview #hoAdd{min-height:36px;border-radius:9px;background:var(--accent2);color:var(--bg);font-weight:600;font-size:14px;padding:0 16px}
-.ho-line,.ho-date,.ho-summary,.ho-dates{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.ho-date{margin:8px 0;justify-content:center}
-#viewOverview .ho-date button{font-size:22px;min-width:40px;color:var(--ink-dim)}
-#viewOverview .ho-date button:last-child{font-size:13px;color:var(--accent)}
-.ho-date input{max-width:50%;min-width:0;color:var(--ink);background:var(--bg);border:0;min-height:40px;font:600 15px var(--sans);text-align:center}
-.ho-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-#viewOverview .ho-tiles button{padding:8px 11px;text-align:left;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
-#viewOverview .ho-tiles button[aria-pressed=true]{border-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 12%,var(--panel))}
-.ho-tiles span{display:block;color:var(--ink-dim);font-size:13px;line-height:20px}
-.ho-tiles [aria-pressed=true] span{color:var(--accent2);font-weight:700}
-.ho-tiles strong{font-size:17px;letter-spacing:0;line-height:26px;overflow-wrap:anywhere}
-.ho-tiles em{font:500 15px/34px var(--sans);color:var(--ink-dim)}
-.ho-tiles small{font-size:12px;margin-left:5px;color:var(--ink-dim)}
-.ho-chart{margin-top:12px;border-radius:16px;padding:12px 15px 4px;background:var(--panel)}
-.ho-range{display:flex;padding:2px;background:var(--bg);border-radius:10px}
-#viewOverview .ho-range button{min-height:36px;min-width:44px;font-size:12px;color:var(--ink-dim)}
-#viewOverview .ho-range button[aria-pressed=true]{background:var(--panel2);border-radius:8px;font-weight:600;color:var(--accent)}
-.ho-summary{justify-content:flex-start;flex-wrap:wrap;margin:9px 0 12px;gap:9px}
-.ho-summary strong{font-size:18px}
-.ho-summary span,.ho-dates,.ho-axis,.ho-empty{color:var(--ink-dim);font-size:12px}
-.ho-area{display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+/* Health: identical metric colors in both the overview and editor. */
+#tabOverview{--tone:var(--sky)}
+#tabNutrition{--tone:var(--apricot)}
+#tabWorkout{--tone:var(--iris)}
+.tabbar[data-section=health] .tab.on{color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,var(--panel))}
+:is(#viewOverview,.ho-editor) [data-tone=weight]{--tone:var(--sky)}
+:is(#viewOverview,.ho-editor) [data-tone=bodyFat]{--tone:var(--rose)}
+:is(#viewOverview,.ho-editor) [data-tone=sleepHours],#viewOverview [data-tone=workout]{--tone:var(--iris)}
+:is(#viewOverview,.ho-editor) [data-tone=steps]{--tone:var(--aqua)}
+#viewOverview [data-tone=meal]{--tone:var(--apricot)}
+#viewOverview,#viewNutrition,#viewWorkout{font-variant-numeric:tabular-nums}
+#viewOverview button,#viewNutrition button{background:none;border:0;min-height:36px;color:var(--ink);font:13px var(--sans);cursor:pointer}
+#viewOverview h3,#viewNutrition h3{font-size:13px}
+.ho-line,.ho-date,.ho-summary,.ho-dates,#viewNutrition header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ho-date,#viewNutrition .controls{display:flex;align-items:center;gap:3px;margin:0 0 6px}
+.ho-picker,#nutritionMonth{position:relative;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;min-height:36px;white-space:nowrap}
+.ho-picker::after{content:'';width:5px;height:5px;border:solid var(--ink-dim);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 4px 0 8px}
+.ho-picker:focus-within{outline:2px solid var(--sky);border-radius:5px}
+.ho-picker input[type=date]{position:absolute;inset:0;width:100%;min-width:0;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.ho-picker input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;cursor:pointer}
+#viewOverview .ho-date button,#viewNutrition .controls button,#viewWorkout .controls button{min-width:34px;min-height:36px;color:var(--ink-dim);font:600 18px var(--sans);border:0;padding:0 5px;border-radius:8px;background:none}
+#viewOverview .ho-date button:nth-last-child(2),#viewNutrition #nutritionNow,#viewWorkout #wTodayBtn{font-size:12px;min-width:40px;color:var(--honey);background:var(--panel)}
+#viewOverview #hoAdd,#viewNutrition #nutritionAdd{margin-left:auto;font:600 13px var(--sans);padding:0 12px;color:var(--bg);background:var(--sky);white-space:nowrap}
+#viewNutrition #nutritionAdd{background:var(--apricot)}
+.ho-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#viewOverview .ho-tiles button{padding:6px 2px 7px;border-radius:9px;border:1px solid transparent;background:var(--panel);font-variant-numeric:tabular-nums}
+#viewOverview .ho-tiles button[aria-pressed=true]{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 11%,var(--panel))}
+.ho-tiles span{display:flex;align-items:center;justify-content:center;gap:4px;color:var(--tone);font-size:12px;line-height:19px}
+.ho-tiles svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ho-tiles strong{font-size:15px;line-height:22px;overflow-wrap:anywhere}
+.ho-tiles em{font:12px/22px var(--sans);color:var(--ink-dim)}
+.ho-tiles small{font-size:11px;margin-left:3px;color:var(--ink-dim)}
+.ho-chart{margin-top:7px;border-radius:10px;padding:8px 12px 0;background:var(--panel)}
+.ho-chart h3,.ho-summary strong{color:var(--tone)}
+.ho-range{display:flex;gap:2px}
+#viewOverview .ho-range button{min-height:32px;min-width:44px;font-size:12px;color:var(--ink-dim)}
+#viewOverview .ho-range button[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 12%,var(--panel));border-radius:7px;font-weight:600;color:var(--tone)}
+.ho-summary{justify-content:flex-start;flex-wrap:wrap;margin:0 0 7px;gap:9px}
+.ho-summary strong{font-size:15px;overflow-wrap:anywhere}
+.ho-summary span,.ho-dates,.ho-axis,.ho-empty{color:var(--ink-dim);font-size:11px}
+.ho-area{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 9px}
 .ho-axis{display:flex;flex-direction:column;justify-content:space-between;text-align:right}
 .ho-axis:has(:only-child){justify-content:center}
-.ho-plot{position:relative;color:var(--accent2);height:116px}
+.ho-plot{position:relative;color:var(--tone);height:96px}
 .ho-plot svg{width:100%;height:100%;display:block}
-.ho-dot{background:currentColor;position:absolute;border-radius:50%;width:7px;height:7px;transform:translate(-50%,-50%)}
+.ho-dot{background:currentColor;position:absolute;border-radius:50%;width:6px;height:6px;transform:translate(-50%,-50%)}
+.ho-dot:last-child{box-shadow:0 0 0 4px color-mix(in srgb,currentColor 22%,transparent)}
 .ho-dates{grid-column:2}
-.ho-empty{padding:24px 0 28px}
-.ho-chart summary,#rbDialog .rb-body summary{cursor:pointer;font-size:13px;min-height:44px;line-height:44px;color:var(--ink-dim)}
-#viewOverview .ho-chart details button,#viewOverview .ho-list button{display:flex;align-items:center;width:100%;text-align:left;border-top:1px solid var(--line);padding:12px 0;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
-.ho-list{margin:18px 0}
-.ho-list h3{margin-bottom:8px}
-.ho-list button:after{content:'›';margin-left:auto;color:var(--ink-dim);padding-left:8px}
+.ho-empty{padding:14px 0 20px}
+#rbDialog .rb-body summary,.ho-chart summary{cursor:pointer;font-size:13px;min-height:44px;line-height:44px;color:var(--ink-dim)}
+.ho-chart summary,#rbDialog .ho-editor summary{min-height:36px;line-height:36px;font-size:12px}
+#viewOverview .ho-chart details button,#viewOverview .ho-list button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border-top:1px solid var(--line);padding:6px 0;min-height:39px;line-height:1.55;overflow-wrap:anywhere}
+.ho-list{margin:12px 0}
+.ho-list h3{margin-bottom:6px}
+.ho-list button>span:first-child{color:var(--tone);font-size:12px;min-width:55px;flex:none}
+.ho-values{display:flex;flex-wrap:wrap;gap:1px 9px;min-width:0}
+.ho-values span{max-width:100%}
+.ho-list button>span+span{font-size:12px}
+.ho-list button:after{content:'›';margin-left:auto;color:var(--ink-dim);font-size:16px}
 #rbDialog .rb-body details label{margin-bottom:9px}
-@media(min-width:640px){.ho-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.ho-plot{height:165px}}
+#rbDialog:has(.ho-editor),#nutritionDlg{margin:auto;width:min(420px,calc(100vw - 28px));border-radius:12px}
+#rbDialog .ho-editor label,#nutritionDlg label{display:grid;grid-template-columns:32% minmax(0,1fr);align-items:center;gap:5px;color:var(--tone,var(--ink-dim));font-size:12px;line-height:1.5}
+#rbDialog .ho-editor input,#nutritionDlg :is(input,textarea){min-width:0;max-width:100%;padding:6px 7px;min-height:36px;font:16px var(--sans);border:1px solid var(--line);background:var(--bg);border-radius:7px;color:var(--ink)}
+#rbDialog .ho-editor input::placeholder{font-size:11px}
+#rbDialog .ho-editor :is(#hoSave,#hoStepsSave),#nutritionDlg #mealSave{min-height:37px!important;padding:5px 12px!important;border:0;margin:0;background:var(--sky);color:var(--bg);font:600 13px var(--sans)}
+#rbDialog .ho-editor #hoStepsSave{background:var(--aqua)}
+@media(max-width:359px){
+ .ho-picker,#nutritionMonth{font-size:12px}
+ #viewOverview .ho-date button,#viewNutrition .controls button{min-width:30px}
+ #viewOverview #hoAdd,#viewNutrition #nutritionAdd{padding:0 7px;font-size:12px}
+ .ho-tiles{gap:3px}
+ .ho-list button>span:first-child{min-width:46px}
+ .ho-values{column-gap:6px}
+ .ho-tiles span{font-size:11px;gap:2px}
+ .ho-tiles svg{width:12px;height:12px}
+ .ho-tiles strong{font-size:13px}
+ .ho-tiles small{font-size:10px;margin-left:1px}
+}
+@media(min-width:640px){.ho-plot{height:145px}}
+
+/* Nutrition */
+#nutritionSummary{margin:0 0 6px;color:var(--ink-dim);font-size:12px}
+.nutrition-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.nutrition-weekday{text-align:center;color:var(--ink-dim);font-size:11px;padding:4px 0}
+.nutrition-weekday:first-child{color:var(--rose)}
+.nutrition-weekday:nth-child(7){color:var(--sky)}
+#viewNutrition .nutrition-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:3px 0;font-size:12px;border:1px solid transparent;border-radius:7px;min-width:0;font-variant-numeric:tabular-nums}
+.nutrition-day strong{color:var(--apricot);font-size:11px;font-weight:600;max-width:100%;overflow-wrap:anywhere}
+#viewNutrition .nutrition-day:not([data-meals=empty]){background:var(--panel)}
+.nutrition-day[data-meals=empty] strong{color:var(--ink-faint);font-weight:400}
+.nutrition-day[data-meals=unknown] strong{color:var(--iris)}
+#viewNutrition .nutrition-day.selected{border-color:var(--apricot);background:color-mix(in srgb,var(--apricot) 11%,var(--panel))}
+#viewNutrition header{margin:12px 0 5px;flex-wrap:wrap}
+#nutritionDayTotal{font-size:13px;color:var(--apricot)}
+#viewNutrition .hint{margin:8px 0;font-size:11px;color:var(--ink-dim);line-height:1.6}
+.nutrition-entry{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 4px;align-items:center;border-top:1px solid var(--line);padding:3px 0 8px;overflow-wrap:anywhere;font-size:13px}
+.nutrition-entry p{grid-area:2/1/auto/-1;font-size:12px;color:var(--ink-dim);white-space:pre-wrap;line-height:1.5}
+#viewNutrition .nutrition-entry button{font-size:12px;padding:0 5px;min-width:36px;color:var(--sky)}
+#viewNutrition .nutrition-entry button:last-child{color:var(--rose)}
+#nutritionDlg .dlg-h{font-size:15px;padding:12px 14px 6px}
+#nutritionDlg .dlg-b{padding:5px 14px}
+#nutritionDlg .field{margin:0 0 6px}
+#nutritionDlg .dlg-f{padding:0 14px 12px}
+#nutritionDlg .dlg-f button{font-size:13px;padding:6px 12px}
+#nutritionDlg #mealSave{background:var(--apricot)}
+#nutritionDlg #mealError:empty{display:none}
+@media(max-width:359px){.nutrition-grid{gap:2px}.nutrition-day strong{font-size:10px}}
+/* Training */
+#viewWorkout{padding-top:0}
+#nutritionDlg input::placeholder{font-size:12px}
+#viewWorkout .top{align-items:center;margin:0;gap:5px}
+#viewWorkout .controls{gap:3px}
+#viewWorkout .dutybar{margin:4px 0;gap:7px}
+#viewWorkout .dutybar select{padding:4px 7px;font-size:13px;min-height:33px}
+#viewWorkout .streak{margin-left:auto;font-size:11px;color:var(--honey)}
+#viewWorkout .prog{margin:9px 0}
+#viewWorkout .progtrack{height:4px}
+#viewWorkout .progfill{background:linear-gradient(90deg,var(--iris),var(--sky))}
+#viewWorkout .proglabel{margin-top:4px;font-size:11px}
+#wGroups .group{margin:10px 0}
+#wGroups .ghead{margin:0;gap:6px;overflow-wrap:anywhere}
+html[data-theme=light] #wGroups .gname{filter:brightness(.68)}
+#wGroups .gdot{width:7px;height:7px}
+#wGroups .gname{font-size:12px}
+#wGroups li.item{min-height:40px;padding:5px 2px;gap:10px;border:0;border-radius:0;border-bottom:1px solid var(--line);margin:0;background:none}
+#wGroups .label{font-size:13px;overflow-wrap:anywhere}
+#wGroups .freq{font-size:11px;border:none;padding:0;overflow-wrap:anywhere;max-width:40%}
+#wGroups li.done .check{border-color:var(--iris);background:var(--iris)}
+#wGroups li.done .check svg{stroke:var(--bg)}
+#viewWorkout .toolbar{margin-top:12px;gap:5px}
+#viewWorkout .toolbar button{padding:6px 9px;min-height:36px;font-size:12px;border-radius:8px}
+#viewWorkout #wAddBtn{color:var(--bg);background:var(--iris);border:0;font-weight:600}
+#viewWorkout :is(#wResetDay,#wResetAll){background:none;border:0;color:var(--rose)!important}
 
 /* Keep the date picker and its visible label in one control. */
 body{padding-top:10px}
@@ -736,18 +826,11 @@ body{padding-top:10px}
 
 <div id="viewWorkout" class="tabview vw-training" style="display:none">
   <div class="top">
-    <div class="datewrap">
-      <div class="dnum" id="wDnum">--</div>
-      <div class="dmeta">
-        <div class="dym" id="wDym">----.--</div>
-        <div class="dwd" id="wDwd">—<span class="wd" id="wWdtag"></span></div>
-      </div>
-    </div>
+    <label class="ho-picker"><span id="wDateLabel"></span><input type="date" id="wDatePick" aria-label="トレーニングの日付"></label>
     <div class="controls">
-      <button class="nav" id="wPrev">‹</button>
+      <button class="nav" id="wPrev" aria-label="前日">‹</button>
       <button class="today" id="wTodayBtn">今日</button>
-      <button class="nav" id="wNext">›</button>
-      <input type="date" id="wDatePick">
+      <button class="nav" id="wNext" aria-label="翌日">›</button>
     </div>
   </div>
   <div class="dutybar">
@@ -867,19 +950,24 @@ body{padding-top:10px}
 <div id="viewAdventure" style="display:none"><div id="adventureRoot"></div></div>
 <section id="viewOverview" aria-label="健康の概要" style="display:none"></section>
 <div id="viewNutrition" style="display:none">
-  <div class="top"><div><h2 style="margin:0">Nutrition</h2><p class="hint">食べたものと、日ごとの摂取カロリー</p></div></div>
-  <div class="controls" style="margin-bottom:16px"><button class="btn-ghost" id="nutritionPrev" aria-label="前の月">‹</button><b id="nutritionMonth"></b><button class="btn-ghost" id="nutritionNext" aria-label="次の月">›</button><button class="btn-ghost" id="nutritionNow">今月</button></div>
-  <p id="nutritionSummary" class="hint"></p>
-  <div class="nutrition-grid" id="nutritionCalendar"></div>
-  <section style="margin-top:20px"><h3 id="nutritionDayTitle"></h3><p id="nutritionDayTotal"></p><div id="nutritionMeals"></div><button class="btn-primary" id="nutritionAdd">＋ 食事を記録</button></section>
-  <p class="hint">AIのカロリーは概算です。「未記録」と「カロリー不明」は0 kcalと区別しています。</p>
+  <div class="controls">
+    <button id="nutritionPrev" aria-label="前の月">‹</button><b id="nutritionMonth"></b><button id="nutritionNext" aria-label="次の月">›</button>
+    <button id="nutritionNow">今月</button><button id="nutritionAdd" aria-label="食事を記録">＋ 食事</button>
+  </div>
+  <p id="nutritionSummary"></p>
+  <div class="nutrition-grid" id="nutritionCalendar" aria-label="日ごとの摂取カロリー（kcal）"></div>
+  <section>
+    <header><h3 id="nutritionDayTitle"></h3><strong id="nutritionDayTotal"></strong></header>
+    <div id="nutritionMeals"></div>
+  </section>
+  <p class="hint">単位はkcal。— は未記録、＋ はカロリー不明の食事を含みます。AIの推定値は概算です。</p>
 </div>
 <dialog id="nutritionDlg"><div class="dlg-h">食事を記録</div><div class="dlg-b">
   <div class="field"><label>日付<input id="mealDate" type="date"></label></div>
-  <div class="field"><label>食事名<input id="mealName" placeholder="朝食・昼食・夕食・間食など"></label></div>
-  <div class="field"><label>食べたもの・量<textarea id="mealFoods" rows="3" style="width:100%"></textarea></label></div>
-  <div class="field"><label>カロリー（kcal、不明なら空欄）<input id="mealKcal" type="number" min="0" step="any"></label></div>
-  <div class="field"><label>推定の根拠・メモ<input id="mealBasis"></label></div><p class="hint" id="mealError" role="status"></p>
+  <div class="field"><label>食事名<input id="mealName" placeholder="朝食・昼食など"></label></div>
+  <div class="field"><label>内容・量<textarea id="mealFoods" rows="2" style="width:100%"></textarea></label></div>
+  <div class="field"><label>カロリー（kcal）<input placeholder="不明なら空欄" id="mealKcal" type="number" min="0" step="any"></label></div>
+  <div class="field"><label>根拠・メモ<input id="mealBasis"></label></div><p class="hint" id="mealError" role="status"></p>
 </div><div class="dlg-f"><button class="btn-ghost" id="mealCancel">キャンセル</button><button class="btn-primary" id="mealSave">保存</button></div></dialog>
 <div id="viewLife" style="display:none">
   <div class="tsection">
@@ -3016,8 +3104,20 @@ function healthDay(date){
 }
 function healthDate(date){return Number(date.slice(5,7))+'/'+Number(date.slice(8));}
 function healthValue(n){return n.toLocaleString('ja-JP',{maximumFractionDigits:2});}
+function healthIcon(key){
+  const shape={
+    weight:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM7 9q5-4 10 0m-5 3 2-4',
+    bodyFat:'M12 2C9 7 5 10 5 14a7 7 0 0 0 14 0c0-4-4-7-7-12Zm-3.5 12q.2 2.5 2.5 3.4',
+    sleepHours:'M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z',
+    steps:'M4 12c-2-5 0-9 3-9s4 4 3 9zm1 3h5v1a2.5 2.5 0 0 1-5 0zm9-6c-1-4 .5-7 3-7s4 3 3 7zm0 3h5v1a2.5 2.5 0 0 1-5 0z'
+  };
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+  path.setAttribute('d',shape[key]);svg.append(path);return svg;
+}
 function healthChart(series,key){
   const [name,unit]=HEALTH_FIELDS[key],box=wpEl('section',undefined,'ho-chart'),head=wpEl('div',undefined,'ho-line');
+  box.dataset.tone=key;
   const points=series.filter(d=>Number.isFinite(d[key])),last=points.at(-1);
   head.append(wpEl('h3',name+'の推移'));
   const range=wpEl('div',undefined,'ho-range');
@@ -3043,11 +3143,16 @@ function healthChart(series,key){
   const svg=make('svg',{viewBox:'0 0 300 108',preserveAspectRatio:'none','aria-hidden':'true'});
   const low=key==='steps'?0:lo;
   for(const y of [9,54,99])svg.append(make('line',{x1:0,x2:300,y1:y,y2:y,stroke:'var(--line)','stroke-width':1}));
+  const fade=make('linearGradient',{id:'hoFade',gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1:0,y2:108});
+  for(const [offset,opacity] of [[0,.18],[1,0]])fade.append(make('stop',{offset,'stop-color':'currentColor','stop-opacity':opacity}));
+  const defs=make('defs',{});defs.append(fade);svg.append(defs);
   let prev=null;
   series.forEach((d,i)=>{
     const value=d[key];if(!Number.isFinite(value)){prev=null;return;}
     const x=6+i*288/(series.length-1),y=hi===low?(key==='steps'?99:54):99-90*(value-low)/(hi-low);
-    if(prev)svg.append(make('line',{x1:prev.x,y1:prev.y,x2:x,y2:y,stroke:'currentColor','stroke-width':2.5,'vector-effect':'non-scaling-stroke'}));
+    // Fill only adjacent recorded dates so gaps stay visible.
+    if(prev)svg.append(make('path',{d:'M'+prev.x+' 108V'+prev.y+'L'+x+' '+y+'V108Z',fill:'url(#hoFade)'}));
+    if(prev)svg.append(make('line',{x1:prev.x,y1:prev.y,x2:x,y2:y,stroke:'currentColor','stroke-width':2,'vector-effect':'non-scaling-stroke'}));
     const dot=wpEl('span',undefined,'ho-dot');dot.style.left=x/3+'%';dot.style.top=y/1.08+'%';plot.append(dot);
     prev={x,y};
   });
@@ -3071,51 +3176,61 @@ function renderOverview(){
   const series=Array.from({length:healthDays},(_,i)=>{
     const d=new Date(cur);d.setDate(d.getDate()+i-healthDays+1);return healthDay(iso(d));
   });
-  const current=series.at(-1),head=wpEl('div',undefined,'ho-line');
+  const current=series.at(-1);
   const add=wpButton('＋ 記録',()=>rbHealthEditor(null,date));add.id='hoAdd';
-  head.append(wpEl('h2','Health'),add);
+
   const tools=wpEl('div',undefined,'ho-date'),picker=document.createElement('input');
   picker.type='date';picker.value=date;picker.setAttribute('aria-label','健康記録の日付');
-  picker.onchange=()=>{if(picker.value)setSharedDate(new Date(picker.value+'T12:00:00'));};
+  picker.onchange=()=>{if(picker.value)setSharedDate(new Date(picker.value+'T12:00:00'));else picker.value=date;};
   function move(n){
     const b=wpButton(n<0?'‹':'›',()=>{const d=new Date(cur);d.setDate(d.getDate()+n);setSharedDate(d);});
     b.setAttribute('aria-label',n<0?'前日':'翌日');return b;
   }
-  tools.append(move(-1),picker,move(1),wpButton('今日',()=>setSharedDate(new Date())));
+  const dateLabel=wpEl('label',undefined,'ho-picker');
+  dateLabel.append(wpEl('span',date.replaceAll('-','/')+' '+WD[cur.getDay()]),picker);
+  tools.append(move(-1),dateLabel,move(1),wpButton('今日',()=>setSharedDate(new Date())),add);
   const tiles=wpEl('div',undefined,'ho-tiles');
   for(const key of HEALTH_KEYS){
     const [label,unit]=HEALTH_FIELDS[key],value=current[key],tile=wpButton('',()=>{healthKey=key;renderOverview();});
     tile.setAttribute('aria-pressed',String(healthKey===key));tile.dataset.metric=key;
-    tile.append(wpEl('span',label));
+    tile.dataset.tone=key;
+    const caption=wpEl('span',label);caption.prepend(healthIcon(key));tile.append(caption);
     if(Number.isFinite(value))tile.append(wpEl('strong',healthValue(value)),wpEl('small',unit));
     else tile.append(wpEl('em','未記録'));
     tiles.append(tile);
   }
   const list=wpEl('section',undefined,'ho-list');list.id='rbHealth';
   list.append(wpEl('h3',healthDate(date)+' の記録'));
-  for(const row of day.health||[]){
-    const text=Object.entries(row.metrics||{}).filter(([,v])=>v!=null).map(([k,v])=>{
-      const [label,unit]=HEALTH_FIELDS[k]||[k,''];return label+' '+v+unit;
-    }).join('　');
-    list.append(wpButton((row.time?row.time+'　':'')+(text||'健康記録'),()=>rbHealthEditor(row,date)));
+  function link(label,value,tone,action){
+    const button=wpButton('',action);button.dataset.tone=tone;
+    button.append(wpEl('span',label),wpEl('span',value));list.append(button);
+    return button;
   }
-  const steps=wpButton(Number.isFinite(day.steps)?'歩数　'+healthValue(day.steps)+' 歩':'＋ 歩数を記録',()=>healthSteps(date));
-  steps.id='hoSteps';list.append(steps);
-  if(visibleTabs().includes('nutrition'))list.append(wpButton('食事　'+nutritionTotalText(nutritionStats(day.meals||[])),()=>showTab('nutrition')));
+  for(const row of day.health||[]){
+    const parts=Object.entries(row.metrics||{}).filter(([,v])=>v!=null).map(([k,v])=>{
+      const [label,unit]=HEALTH_FIELDS[k]||[k,''];return label+' '+v+unit;
+    });
+    const button=link(row.time||'測定',parts.length?'':'健康記録','weight',()=>rbHealthEditor(row,date));
+    const values=button.lastChild;values.className='ho-values';
+    for(const text of parts)values.append(wpEl('span',text));
+  }
+  link('歩数',Number.isFinite(day.steps)?healthValue(day.steps)+' 歩':'＋ 記録','steps',()=>healthSteps(date)).id='hoSteps';
+  if(visibleTabs().includes('nutrition'))link('食事',nutritionTotalText(nutritionStats(day.meals||[])),'meal',()=>showTab('nutrition'));
   if(visibleTabs().includes('workout')){
     const count=Object.values(wChecks[date]||{}).filter(Boolean).length;
-    list.append(wpButton('Training　'+(count?count+'件完了':'完了記録なし'),()=>showTab('workout')));
+    link('Training',count?count+'件完了':'完了記録なし','workout',()=>showTab('workout'));
   }else{
-    list.append(wpButton('Trainingを表示する',()=>{
+    link('Training','表示する','workout',()=>{
       tabVisibility.workout=true;lset('routine_tab_visibility_v1',tabVisibility);
       applyTabVisibility();
-    }));
+    });
   }
   list.append(wpButton('週間・月間の記録',rbInsights));
-  host.replaceChildren(head,tools,tiles,healthChart(series,healthKey),list);
+  host.replaceChildren(tools,tiles,healthChart(series,healthKey),list);
 }
 function healthSteps(date){
-  const {d,body}=rbDialog(healthDate(date)+' の歩数'),input=rbField(body,'1日の合計（歩）','number',today[date]?.steps);
+  const {d,body}=rbDialog(healthDate(date)+' の歩数'),input=rbField(body,'合計（歩）','number',today[date]?.steps);
+  body.classList.add('ho-editor');input.parentElement.dataset.tone='steps';
   input.min='0';input.step='1';input.inputMode='numeric';input.required=true;
   const save=rbButton('保存',()=>{
     if(!input.reportValidity()||!Number.isSafeInteger(input.valueAsNumber))return;
@@ -3129,21 +3244,22 @@ function healthSteps(date){
 }
 function rbHealthEditor(record,date){
   const {d,body}=rbDialog(record?'健康記録を編集':'健康記録を追加'),dt=rbField(body,'日付','date',date),fields={};
-  dt.required=true;dt.min='2000-01-01';dt.max='2099-12-31';
+  body.classList.add('ho-editor');dt.required=true;dt.min='2000-01-01';dt.max='2099-12-31';
   const basic=['weight','bodyFat','sleepHours'],extra=wpEl('details');
   extra.append(wpEl('summary','筋肉量・腹囲・体調など'));
   for(const [key,[label,unit]] of Object.entries(HEALTH_FIELDS)){
     if(key==='steps')continue;
     const type=['sleepQuality','condition','symptoms','bowel'].includes(key)?'text':'number';
     const field=rbField(basic.includes(key)?body:extra,label+(unit?'（'+unit+'）':''),type,record?.metrics?.[key]);
+    if(basic.includes(key))field.parentElement.dataset.tone=key;
     field.name=key;fields[key]=field;
     if(type==='number'){field.step='any';field.min='0';field.inputMode='decimal';}
   }
-  const steps=record?null:rbField(body,'歩数（1日の合計）','number','');
+  const steps=record?null:rbField(body,'歩数（日計）','number','');
   if(steps){
-    steps.name='steps';steps.min='0';steps.step='1';steps.inputMode='numeric';
+    steps.parentElement.dataset.tone='steps';steps.name='steps';steps.min='0';steps.step='1';steps.inputMode='numeric';
     const hint=()=>{const value=today[dt.value]?.steps;
-      steps.placeholder=Number.isFinite(value)?'現在 '+healthValue(value)+' 歩 · 空欄なら維持':'歩';
+      steps.placeholder=Number.isFinite(value)?'現在 '+healthValue(value)+' 歩（空欄で維持）':'歩';
     };
     dt.onchange=hint;hint();
   }
@@ -3612,13 +3728,7 @@ document.getElementById("dayGoto").onclick=()=>{
 const viewWorkout=document.getElementById("viewWorkout"),tabWorkout=document.getElementById("tabWorkout");
 function wRender(){
   const key=iso(wCur);
-  document.getElementById("wDnum").textContent=wCur.getDate();
-  document.getElementById("wDym").textContent=wCur.getFullYear()+"."+String(wCur.getMonth()+1).padStart(2,"0");
-  const wd=wCur.getDay(),names=["日曜","月曜","火曜","水曜","木曜","金曜","土曜"];
-  document.getElementById("wDwd").firstChild.textContent=names[wd];
-  const tag=document.getElementById("wWdtag");tag.textContent=WD[wd];
-  tag.style.background=(wd===0)?"rgba(217,143,176,.18)":(wd===6)?"rgba(127,176,192,.18)":"rgba(127,150,170,.15)";
-  tag.style.color=(wd===0)?"#d98fb0":(wd===6)?"#7fb0c0":"#9fb8c8";
+  document.getElementById("wDateLabel").textContent=key.replaceAll("-","/")+" "+WD[wCur.getDay()];
   document.getElementById("wDatePick").value=key;
   document.getElementById("wDuty").value=wDuties[key]||"";
   const dayChecks=wChecks[key]||{};
@@ -3671,7 +3781,7 @@ function wStreak(){
 document.getElementById("wPrev").onclick=()=>{wCur.setDate(wCur.getDate()-1);setSharedDate(wCur);};
 document.getElementById("wNext").onclick=()=>{wCur.setDate(wCur.getDate()+1);setSharedDate(wCur);};
 document.getElementById("wTodayBtn").onclick=()=>{setSharedDate(new Date());};
-document.getElementById("wDatePick").onchange=e=>{const[y,m,da]=e.target.value.split("-").map(Number);setSharedDate(new Date(y,m-1,da));};
+document.getElementById("wDatePick").onchange=e=>{if(!e.target.value){wRender();return;}const[y,m,da]=e.target.value.split("-").map(Number);setSharedDate(new Date(y,m-1,da));};
 document.getElementById("wDuty").onchange=e=>{wDuties[iso(wCur)]=e.target.value;lset(WK_DUTY,wDuties);pushSoon();};
 document.getElementById("wResetDay").onclick=()=>{if(confirm("この日のチェックをすべて消しますか？")){delete wChecks[iso(wCur)];lset(WK_CHECKS,wChecks);wRender();pushSoon();}};
 document.getElementById("wResetAll").onclick=()=>{
@@ -4038,14 +4148,18 @@ function renderNutrition(){
   for(let day=1;day<=days;day++){
     const date=iso(new Date(nutritionMonth.getFullYear(),nutritionMonth.getMonth(),day)),meals=today[date]?.meals||[],stats=nutritionStats(meals);monthMeals.push(...meals);if(meals.length)recorded++;
     const button=document.createElement("button");button.className="nutrition-day"+(date===nutritionDate?" selected":"");button.setAttribute("aria-pressed",String(date===nutritionDate));button.setAttribute("aria-label",date+" "+nutritionTotalText(stats));
-    const number=document.createElement("span"),total=document.createElement("strong"),unit=document.createElement("small");number.textContent=day;total.textContent=!stats.count?"—":stats.unknown===stats.count?"不明":stats.total.toLocaleString();unit.textContent=!stats.count?"未記録":stats.unknown===stats.count?"kcal不明":stats.unknown?"kcal＋不明":"kcal";button.append(number,total,unit);button.onclick=()=>{nutritionDate=date;renderNutrition();};grid.appendChild(button);
+    const number=document.createElement("span"),total=document.createElement("strong");
+    number.textContent=day;
+    button.dataset.meals=!stats.count?"empty":stats.unknown===stats.count?"unknown":"known";
+    total.textContent=!stats.count?"—":stats.unknown===stats.count?"不明":stats.total.toLocaleString()+(stats.unknown?"＋":"");
+    button.append(number,total);button.onclick=()=>{nutritionDate=date;renderNutrition();};grid.appendChild(button);
   }
-  document.getElementById("nutritionSummary").textContent="今月："+recorded+"日記録 / "+nutritionTotalText(nutritionStats(monthMeals));
-  document.getElementById("nutritionDayTitle").textContent=nutritionDate+" の食事";
+  document.getElementById("nutritionSummary").textContent=recorded+"日記録　合計 "+nutritionTotalText(nutritionStats(monthMeals));
+  document.getElementById("nutritionDayTitle").textContent=healthDate(nutritionDate)+" の食事";
   const meals=today[nutritionDate]?.meals||[];document.getElementById("nutritionDayTotal").textContent=nutritionTotalText(nutritionStats(meals));
   const box=document.getElementById("nutritionMeals");box.replaceChildren();
   if(!meals.length){const p=document.createElement("p");p.className="hint";p.textContent="まだ記録がありません。JSONインポート、または「食事を記録」から追加できます。";box.appendChild(p);}
-  meals.forEach(m=>{const card=document.createElement("div");card.className="nutrition-entry";const title=document.createElement("strong"),body=document.createElement("p"),edit=document.createElement("button"),del=document.createElement("button");title.textContent=m.name+" · "+(m.kcal===null?"カロリー不明":m.kcal+" kcal");body.textContent=m.foods+(m.basis?"\n"+m.basis:"");edit.className="btn-ghost";del.className="btn-ghost";edit.textContent="編集";del.textContent="削除";edit.onclick=()=>openMeal(m);del.onclick=()=>{if(!confirm(m.name+"の記録を削除しますか？"))return;today[nutritionDate].meals=meals.filter(x=>x.id!==m.id);lset(K_TODAY,today);pushSoon();renderNutrition();};card.append(title,body,edit,del);box.appendChild(card);});
+  meals.forEach(m=>{const card=document.createElement("div");card.className="nutrition-entry";const title=document.createElement("strong"),body=document.createElement("p"),edit=document.createElement("button"),del=document.createElement("button");title.textContent=m.name+" · "+(m.kcal===null?"カロリー不明":m.kcal+" kcal");body.textContent=(m.foods||"")+(m.basis?"\n"+m.basis:"");edit.className="btn-ghost";del.className="btn-ghost";edit.textContent="編集";del.textContent="削除";edit.onclick=()=>openMeal(m);del.onclick=()=>{if(!confirm(m.name+"の記録を削除しますか？"))return;today[nutritionDate].meals=meals.filter(x=>x.id!==m.id);lset(K_TODAY,today);pushSoon();renderNutrition();};card.append(title,body,edit,del);box.appendChild(card);});
 }
 function openMeal(meal){editingMealId=meal?.id||null;editingMealDate=nutritionDate;document.getElementById("mealDate").value=nutritionDate;document.getElementById("mealName").value=meal?.name||"";document.getElementById("mealFoods").value=meal?.foods||"";document.getElementById("mealKcal").value=meal?.kcal??"";document.getElementById("mealBasis").value=meal?.basis||"";document.getElementById("mealError").textContent="";document.getElementById("nutritionDlg").showModal();}
 document.getElementById("nutritionPrev").onclick=()=>{nutritionMonth.setMonth(nutritionMonth.getMonth()-1);nutritionDate=iso(nutritionMonth);renderNutrition();};
@@ -5361,7 +5475,7 @@ function installRoutineSwipe(){
 
 installRoutineSwipe();
 new ResizeObserver(entries=>{document.documentElement.style.setProperty('--routine-nav-height',entries[0].target.getBoundingClientRect().height+'px');}).observe(document.getElementById('primaryNav'));
-const APP_VERSION="OS v7.55"; // 日付・編集欄の小型化とPlanの分野別配色
+const APP_VERSION="OS v7.56"; // Healthの一覧・記録と指標別配色
 document.getElementById("verLabel").textContent=APP_VERSION;
 document.getElementById("verBar").textContent=APP_VERSION;
 render();

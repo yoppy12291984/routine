@@ -252,7 +252,7 @@
   .vw-cal{background:#0f1a2e}
   html[data-theme="light"] .vw-training{background:#f6ede0}
   html[data-theme="light"] .vw-cal{background:#e9eef6}
-#viewPlan,#viewCheck,#viewToday,#viewWorkout,#viewCal,#viewNotes,#viewInvest,#viewPacking,#viewLife,#viewNutrition,#viewAdventure{min-height:calc(100vh - 125px);min-height:calc(100dvh - 125px)}
+#viewPlan,#viewToday,#viewWorkout,#viewCal,#viewNotes,#viewInvest,#viewPacking,#viewLife,#viewNutrition,#viewAdventure{min-height:calc(100vh - 125px);min-height:calc(100dvh - 125px)}
 #routineQuest[hidden]{display:none}
 /* Routine Quest: 日々の全達成をサイコロとレベルへ変える */
 .rq-card{margin:18px 0 22px;padding:16px;border:1px solid #735f37;border-radius:16px;background:linear-gradient(145deg,#171c23,#252b33);box-shadow:0 10px 26px #0003;color:#edf2ee;overflow:hidden}
@@ -344,6 +344,51 @@
 /* BEGIN ROUTINE BRIDGE CSS */
 .rb-small{min-height:32px!important;padding:5px 9px!important;font-size:12px!important;margin:3px;white-space:nowrap}.rb-body{display:flex;flex-direction:column;gap:10px}.rb-body label{display:flex;flex-direction:column;gap:4px}.rb-body label:has(input[type=checkbox]){flex-direction:row}.rb-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0}.rb-line>span{flex:1;min-width:0;font-size:14px}.rb-line input[type=checkbox]{width:21px;height:21px}.rb-section{margin:12px 0;padding:8px 0;border-top:1px solid var(--line)}.rb-section h3{font-size:13px;color:var(--accent2);margin:5px 0}.rb-section small{font-size:11px;color:var(--ink-dim)}.rb-activity{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:13px var(--sans);padding:9px 0}.rb-row{padding:8px 0;border-bottom:1px solid var(--line)}.rb-row summary{font-size:14px;cursor:pointer}.rb-row p{font-size:12px;color:var(--ink-dim)}.rb-body p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.rb-small[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 
+/* Today — one daily list, with full rules available on demand. */
+#todayTasks{margin:18px 0 22px}
+#todayTasks .task-head,#todayTasks .todo-add,.task-options{display:flex;align-items:center;gap:10px}
+#todayTasks h2{font-size:19px;letter-spacing:.01em}
+#todayTasks #progtxt,.task-options,.task-tools summary{font-size:12px;color:var(--ink-dim)}
+#todayTasks #progtxt{font-variant-numeric:tabular-nums}
+#todayTasks #manageBtn,#todayTasks #addBtn{cursor:pointer;border:0;border-radius:9px;font:600 13px var(--sans);white-space:nowrap}
+#todayTasks #manageBtn{color:var(--accent2);background:transparent;margin-left:auto;min-height:40px}
+#todayTasks .progtrack{margin:4px 0 13px;height:5px}
+#todayTasks #addBtn{padding:0 14px;background:var(--accent2);color:var(--bg);min-height:42px}
+#todayTasks .todo-add input,.todo-memo input{min-width:0;flex:1;margin:0;padding:10px 11px;background:var(--panel);color:var(--ink);font:16px var(--sans);border:1px solid var(--line);border-radius:9px;width:100%}
+#todayTasks .task-options{justify-content:space-between;min-height:38px}
+.task-options label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.task-options input,.task-check{accent-color:var(--accent2);cursor:pointer}
+#todayTasks:has(#hideDone:checked) :is(.todo-row.done,.todo-row.done+.todo-memo,li.done,.group:not(:has(li:not(.done))),.wp-routine-task:has(input:checked)){display:none}
+#todayTasks #groups .group{margin:10px 0 16px}
+#todayTasks .ghead{margin:0 0 4px;gap:7px}
+#todayTasks .gsub{overflow-wrap:anywhere}
+#todayTasks .todo-row,#todayTasks li.item{border:0;border-radius:0;background:none;border-bottom:1px solid var(--line);margin:0;gap:10px;padding:0 2px;min-height:46px}
+#todayTasks li.item{cursor:default}
+#todayTasks .task-title{display:flex;gap:8px;align-items:center;text-align:left;cursor:pointer;flex:1;min-width:0;min-height:46px;background:none;color:var(--ink);border:0;padding:6px 0;font:inherit}
+#todayTasks .label,#todayTasks .tx,.rb-row summary{overflow-wrap:anywhere;min-width:0}
+#todayTasks .task-title small{font-size:11px;color:var(--ink-dim);max-width:42%;overflow-wrap:anywhere}
+#todayTasks .task-check{width:20px;height:20px;flex:none}
+#todayTasks .rm{width:36px;min-height:40px}
+#todayTasks .todo-memo input{margin:8px 0}
+#todayTasks #skippedTasks button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.task-tools summary,.task-week summary{cursor:pointer;padding:11px 0}
+.rb-body [hidden]{display:none!important}
+.rb-body .task-weekdays{display:flex;gap:3px}
+.rb-body .task-weekdays button.rb-small{flex:1;min-width:0;margin:0;padding:3px!important;min-height:38px!important}
+.rb-body .task-weekdays [aria-pressed=true]{background:var(--accent2);color:var(--bg);border-color:var(--accent2)}
+.rb-body .task-save{min-height:44px;flex-shrink:0}
+.rb-body label:has(input[type=checkbox]){align-items:center;gap:8px}
+.rb-body label input[type=checkbox]{width:20px;height:20px}
+#todayTasks .todo-row .tx{min-height:44px;text-align:left;font:14px var(--sans);border:0;color:var(--ink);background:none;cursor:pointer;padding:6px 0}
+#todayTasks .todo-row.done .tx{color:var(--ink-faint)}
+#todayTasks input.task-check{position:relative;appearance:none;-webkit-appearance:none;display:grid;place-items:center;background:transparent;border:2px solid var(--ink-faint);border-radius:6px;margin:0;flex:none}
+#todayTasks input.task-check:checked{background:var(--accent2);border-color:var(--accent2)}
+#todayTasks input.task-check:checked::after{content:"";width:5px;height:10px;border:solid var(--bg);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+#todayTasks input.task-check::before{content:"";position:absolute;inset:-10px}
+#todayTasks .task-options label{min-height:36px}
+#todayTasks #groups .rb-small{min-height:36px!important;margin:0}
+#rbDialog .rb-body input:not([type=checkbox]),#rbDialog .rb-body select{font-size:16px;min-width:0;width:100%}
+
 /* END ROUTINE BRIDGE CSS */
 </style>
 
@@ -357,18 +402,13 @@
 </div>
 
 <nav class="tabbar" aria-label="カテゴリ内のタブ">
-  <button type="button" class="period-tab on" data-routine-period="daily" aria-pressed="true">Daily</button>
-  <button type="button" class="period-tab" data-routine-period="week" aria-pressed="false">Week</button>
-  <button type="button" class="period-tab" data-routine-period="month" aria-pressed="false">Month</button>
-  <button type="button" class="period-tab" data-routine-period="year" aria-pressed="false">Year</button>
   <button type="button" class="period-tab" data-plan-period="week" style="display:none">Week</button>
   <button type="button" class="period-tab" data-plan-period="month" style="display:none">Month</button>
   <button type="button" class="period-tab" data-plan-period="year" style="display:none">Year</button>
   <button type="button" class="period-tab" data-calendar-section="calendar" style="display:none">Calendar</button>
   <button type="button" class="period-tab" data-calendar-section="health" style="display:none">Health</button>
   <button class="tab" id="tabPlan" style="display:none">Plan</button>
-  <button class="tab on" id="tabCheck">Routine</button>
-  <button class="tab" id="tabToday">Today</button>
+  <button class="tab on" id="tabToday">Today</button>
   <button class="tab" id="tabWorkout" style="display:none">Training</button>
   <button class="tab" id="tabCal">Calendar</button>
   <button class="tab" id="tabAdventure" style="display:none">Adventure</button>
@@ -381,65 +421,6 @@
 <nav class="primary-nav" id="primaryNav" aria-label="メインナビゲーション"></nav>
 
 <div id="viewPlan" style="display:none"></div>
-<div id="viewCheck">
-<div class="top">
-  <div class="datewrap">
-    <div class="dnum" id="dnum">--</div>
-    <div class="dmeta">
-      <div class="dym" id="dym">----.--</div>
-      <div class="dwd" id="dwd">—<span class="wd" id="wdtag"></span></div>
-    </div>
-  </div>
-  <div class="controls">
-    <button class="nav" id="prev">‹</button>
-    <button class="today" id="todayBtn">今日</button>
-    <button class="nav" id="next">›</button>
-    <input type="date" id="datePick">
-  </div>
-</div>
-
-<div class="dutybar">
-  <label>勤務区分</label>
-  <select id="duty">
-    <option value="">—</option>
-    <option>外来</option><option>当番</option><option>当直</option>
-    <option>当直明け</option><option>休・家族</option><option>通常</option>
-  </select>
-  <span class="streak" id="streak"></span>
-</div>
-
-<div class="prog">
-  <div class="progtrack"><div class="progfill" id="progfill"></div></div>
-  <div class="proglabel"><span id="progtxt">0 / 0 完了</span><span id="progpct">0%</span></div>
-</div>
-
-<p class="hint" id="routinePeriodHint"></p>
-<div id="groups"></div>
-<section id="wpRoutineTodos" class="wp-panel wp-routine-todos" hidden></section>
-
-<div class="toolbar">
-  <button id="addBtn">＋ 項目を追加</button>
-  <button id="manageBtn">項目を管理</button>
-  <button id="groupBtn">グループを管理</button>
-  <button id="resetDay">この日の全タブのチェックをクリア</button>
-  <button id="resetAll" style="border-color:#d4795f;color:#d4795f">初期項目に戻す</button>
-</div>
-
-<section class="adventure-launch" hidden><div><small>ROUTINE CHRONICLES</small><strong>太陽王の影</strong><p id="adventureRoutineLevel"></p><p id="adventureRoutineMessage">今日のルーチン1件で、仲間全員に10 EXP。</p></div><button id="adventureOpen" class="btn-primary">冒険へ →</button></section>
-<section class="rq-card" id="routineQuest" hidden aria-label="Routine Quest">
-  <div class="rq-head">
-    <img class="rq-hero" src="routine-adventurer-v1.png?v=20261006" alt="冒険者アイコン">
-    <div><p class="rq-kicker">ROUTINE QUEST</p><p class="rq-sub" id="rqSub">全達成した日にサイコロを1回</p></div>
-    <div class="rq-level"><span>LEVEL</span><b id="rqLevel">1</b></div>
-    <div class="rq-meter" aria-label="次のレベルまで"><i id="rqMeter"></i></div>
-  </div>
-  <div class="rq-map-head"><span id="rqMapName">冒険マップ 1</span><span>合計 <b id="rqDistance">0</b> マス</span></div>
-  <div class="rq-board" id="rqBoard" aria-label="30マスの冒険マップ"></div>
-  <div class="rq-action" id="rqAction"><p class="rq-result">今日のルーチンをすべて達成すると進めます。</p></div>
-</section>
-
-</div><!-- /viewCheck -->
-
 <div id="viewToday" style="display:none">
   <div class="top">
     <div class="datewrap">
@@ -456,17 +437,56 @@
       <input type="date" id="tDatePick">
     </div>
   </div>
-
-  <div class="tsection">
-    <div class="tsec-h">やりたいこと</div>
-    <div id="todoList"></div>
+<div class="dutybar">
+  <label>勤務区分</label>
+  <select id="duty">
+    <option value="">—</option>
+    <option>外来</option><option>当番</option><option>当直</option>
+    <option>当直明け</option><option>休・家族</option><option>通常</option>
+  </select>
+  <span class="streak" id="streak"></span>
+</div>
+  <section id="todayTasks" class="tsection">
+    <div class="task-head">
+      <h2>ToDo</h2><span id="progtxt" aria-live="polite"></span>
+      <button id="manageBtn">ルーチン管理</button>
+    </div>
+    <div class="progtrack"><div class="progfill" id="progfill"></div></div>
     <div class="todo-add">
-      <input id="todoInput" placeholder="やりたいことを入力してEnter">
+      <input id="todoInput" aria-label="ToDoの内容" placeholder="ToDoを入力してEnter">
+      <button id="addBtn" aria-label="ToDo・ルーチンを追加">＋ 追加</button>
     </div>
-    <div class="plan-tools" style="margin-top:8px">
-      <button class="btn-ghost" id="todoFromRoutine">ルーチンから取込</button>
+    <div class="task-options">
+      <label><input id="hideDone" type="checkbox"> 完了を隠す</label>
+      <span id="progpct"></span>
     </div>
+    <p id="taskEmpty" class="hint" hidden>この日のToDoはありません。</p>
+    <div id="todoList"></div>
+    <div id="groups"></div>
+    <div id="skippedTasks"></div>
+    <section id="wpRoutineTodos" class="wp-panel wp-routine-todos" hidden></section>
+    <details class="task-tools">
+      <summary>グループとチェックの設定</summary>
+      <div class="toolbar">
+        <button id="groupBtn">グループを管理</button>
+        <button id="resetDay">この日のルーチンのチェックをクリア</button>
+        <button id="resetAll" style="color:var(--danger)">初期項目に戻す</button>
+      </div>
+    </details>
+  </section>
+<section class="adventure-launch" hidden><div><small>ROUTINE CHRONICLES</small><strong>太陽王の影</strong><p id="adventureRoutineLevel"></p><p id="adventureRoutineMessage">今日のルーチン1件で、仲間全員に10 EXP。</p></div><button id="adventureOpen" class="btn-primary">冒険へ →</button></section>
+<section class="rq-card" id="routineQuest" hidden aria-label="Routine Quest">
+  <div class="rq-head">
+    <img class="rq-hero" src="routine-adventurer-v1.png?v=20261006" alt="冒険者アイコン">
+    <div><p class="rq-kicker">ROUTINE QUEST</p><p class="rq-sub" id="rqSub">全達成した日にサイコロを1回</p></div>
+    <div class="rq-level"><span>LEVEL</span><b id="rqLevel">1</b></div>
+    <div class="rq-meter" aria-label="次のレベルまで"><i id="rqMeter"></i></div>
   </div>
+  <div class="rq-map-head"><span id="rqMapName">冒険マップ 1</span><span>合計 <b id="rqDistance">0</b> マス</span></div>
+  <div class="rq-board" id="rqBoard" aria-label="30マスの冒険マップ"></div>
+  <div class="rq-action" id="rqAction"><p class="rq-result">今日のルーチンをすべて達成すると進めます。</p></div>
+</section>
+
 
   <div class="tsection">
     <div class="tsec-h">1日の予定表</div>
@@ -862,7 +882,6 @@
     </div>
     <p class="hint" style="margin-top:14px">タブの名前を変更できます（空欄にすると元の名前に戻ります）。</p>
     <div class="field"><label>AI計画</label><input id="tn_plan" placeholder="Plan"></div>
-    <div class="field"><label>タブ1（ルーチン）</label><input id="tn_check" placeholder="Routine"></div>
     <div class="field"><label>タブ（Today）</label><input id="tn_today" placeholder="Today"></div>
     <div class="field"><label>タブ2（トレーニング）</label><input id="tn_workout" placeholder="Training"></div>
     <div class="field"><label>タブ3（カレンダー）</label><input id="tn_cal" placeholder="Calendar"></div>
@@ -937,7 +956,7 @@
 <dialog id="importDlg">
   <div class="dlg-h">JSONをインポート</div>
   <div class="dlg-b">
-    <p class="hint">ChatGPTなどが作ったJSONを貼り付けてください。Today・Routine・Calendar・Notes・Nutritionに対応。日付省略時は <b id="importDate"></b> に取り込みます。</p>
+    <p class="hint">ChatGPTなどが作ったJSONを貼り付けてください。Today（ルーチンを含む）・Calendar・Notes・Nutritionに対応。日付省略時は <b id="importDate"></b> に取り込みます。</p>
     <details><summary>AIへの依頼文・JSONの形式</summary><button type="button" class="btn-primary" id="copyImportGuide" style="margin:10px 0">依頼文を全文コピー</button><p class="hint" id="copyImportGuideStatus" role="status" aria-live="polite"></p><textarea id="importGuide" aria-label="AIへの依頼文全文" readonly rows="10" style="width:100%"></textarea><p class="hint">依頼文をコピーして、予定や食べたものと一緒にAIへ送ってください。Calendarはこのアプリ内の予定です。</p></details>
     <details><summary>現在の予定・食事のJSON（AIに渡す）</summary><p class="hint">更新時はこのJSONもAIに渡すと、idを使って同じ予定を特定できます。</p><textarea id="importContext" readonly rows="9" style="width:100%" aria-label="現在の予定と食事のJSON"></textarea></details>
     <textarea id="importText" rows="10" aria-label="取り込むJSON" placeholder="JSONを貼り付け" style="width:100%;background:var(--bg);color:var(--ink);font-family:var(--mono)"></textarea>
@@ -1160,7 +1179,6 @@ function setSharedDate(d){
   cur=new Date(nd);tCur=new Date(nd);invCur=new Date(nd);wCur=new Date(nd);
   if(document.getElementById("viewPlan").style.display!=="none")wpRender();
   // 表示中のタブを再描画
-  if(document.getElementById("viewCheck").style.display!=="none")render();
   if(document.getElementById("viewToday").style.display!=="none")tRender();
   if(document.getElementById("viewInvest").style.display!=="none")invRender();
   if(document.getElementById("viewWorkout").style.display!=="none")wRender();
@@ -1927,7 +1945,7 @@ const wpEl=(tag,text,className)=>{const e=document.createElement(tag);if(text!==
 function wpButton(text,fn){const b=wpEl('button',text);b.type='button';b.onclick=fn;return b;}
 function wpBadge(text,kind=''){return wpEl('span',text,'wp-badge '+kind);}
 function wpStatus(message){document.getElementById('wpImportStatus').textContent=message;}
-function wpRefresh(){wpRender();wpRenderRoutineTodos();if(document.getElementById('viewToday').style.display!=='none')wpRenderToday();}
+function wpRefresh(){wpRender();wpRenderRoutineTodos();if(document.getElementById('viewToday').style.display!=='none'){wpRenderToday();updateTaskProgress();}}
 function wpTodayDate(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
 function wpCurrentButton(period){const b=wpButton({week:'今週',month:'今月',year:'今年'}[period],()=>{setSharedDate(new Date(wpTodayDate()+'T12:00:00'));window.scrollTo({top:0,behavior:'smooth'});});b.className='wp-current';b.dataset.wpCurrent=period;return b;}
 async function wpCommit(transform,expected=wpStorageText){
@@ -2038,8 +2056,8 @@ function wpRender(){
 }
 function wpRenderRoutineTodos(){
   const host=document.getElementById('wpRoutineTodos');if(!host)return;host.replaceChildren();
-  const date=iso(cur),week=WeeklyPlannerCore.monday(date);
-  const entries=Object.entries(wpStore.weeks).flatMap(([w,p])=>p.entries.filter(e=>e.value.kind==='todo'&&(routinePeriod==='daily'?e.value.date===date:routinePeriod==='week'?!e.value.date&&w===week:false)).map(e=>({week:w,...e})));
+  const date=iso(tCur),week=WeeklyPlannerCore.monday(date);
+  const entries=Object.entries(wpStore.weeks).flatMap(([w,p])=>p.entries.filter(e=>e.value.kind==='todo'&&(e.value.date===date||(!e.value.date&&w===week))).map(e=>({week:w,...e})));
   host.hidden=!entries.length;if(!entries.length)return;
   host.append(wpEl('h3','PlanのToDo','wp-routine-title'));
   const active=entries.filter(e=>e.state!=='dismissed'),removed=entries.filter(e=>e.state==='dismissed');
@@ -2054,7 +2072,13 @@ function wpRenderRoutineTodos(){
     else actions.append(wpButton('編集',()=>wpOpenEditor(entry)),wpButton('削除',()=>{if(confirm('このToDoをPlan・Todayからも非表示にします。AIによる再取り込みでは復活しません。'))wpDo(()=>wpCommit(s=>WeeklyPlannerCore.edit(s,entry.week,entry.key,null,'dismissed')));}));
     el.append(actions);return el;
   }
-  active.forEach(e=>host.append(row(e)));
+  active.filter(e=>e.value.date).forEach(e=>host.append(row(e)));
+  const unscheduled=active.filter(e=>!e.value.date);
+  if(unscheduled.length){
+    const weekList=wpEl('details');weekList.className='task-week';
+    weekList.append(wpEl('summary','この週の日付未定 · '+unscheduled.length+'件'));
+    unscheduled.forEach(e=>weekList.append(row(e)));host.append(weekList);
+  }
   if(removed.length){const details=wpEl('details');details.append(wpEl('summary','削除したToDo · '+removed.length+'件'));removed.forEach(e=>details.append(row(e)));host.append(details);}
 }
 function wpRefreshAttention(){
@@ -2076,7 +2100,7 @@ function wpOpenPlanTools(){
   body.append(tools);dlg.append(body);dlg.showModal();
 }
 function wpRenderToday(){
-  const host=document.getElementById('wpToday');if(!host)return;const d=iso(tCur),entries=WeeklyPlannerCore.forDate(wpStore,d);host.hidden=!entries.length;if(!entries.length)return;
+  const host=document.getElementById('wpToday');if(!host)return;const d=iso(tCur),entries=WeeklyPlannerCore.forDate(wpStore,d).filter(e=>e.value.kind!=="todo");host.hidden=!entries.length;if(!entries.length)return;
   host.replaceChildren();host.append(wpEl('h2','From Plan','wp-from-plan'));
   const order=v=>v.kind==='plan'&&(v.allDay||v.date<d)?'00:00':v.start||'99:99';
   entries.sort((a,b)=>order(a.value).localeCompare(order(b.value))).forEach(e=>host.append(wpEntryRow(e,d)));
@@ -2157,7 +2181,7 @@ function wpDownload(){
 }
 function wpInstall(){
   const main=wpEl('section',undefined,'wp-panel');main.id='wpRoutine';document.getElementById('viewPlan').append(main);
-  const day=wpEl('section',undefined,'wp-panel');day.id='wpToday';day.hidden=true;document.querySelector('#viewToday .top').after(day);
+  const day=wpEl('section',undefined,'wp-panel');day.id='wpToday';day.hidden=true;document.getElementById('todayTasks').after(day);
   document.body.insertAdjacentHTML('beforeend',`<dialog id="wpImportDlg" class="wp-modal"><div class="wp-modal-body"><div class="wp-head"><h2>週間計画JSON</h2><button type="button" data-wp-close>閉じる</button></div><p class="wp-sub">AI案は提案として保存します。手動編集・採用・完了・見送りをした項目は再取り込みから保護します。週間計画はこの端末のみの保存です。</p><label for="wpImportText">週間JSONを貼り付け</label><textarea id="wpImportText" rows="9" spellcheck="false"></textarea><details><summary>AIへの依頼文・形式例</summary><pre id="wpGuide"></pre></details><p id="wpImportStatus" class="wp-status" role="status"></p><div id="wpDiff"></div><div class="wp-tools wp-sticky"><button type="button" id="wpCheck">内容を確認</button><button type="button" id="wpApply" disabled>選択した提案を取り込む</button></div></div></dialog>
   <dialog id="wpEditDlg" class="wp-modal"><div class="wp-modal-body"><div class="wp-head"><h2>週間の項目を編集</h2><button type="button" data-wp-close>閉じる</button></div><p class="wp-sub" id="wpEditHint"></p><div class="wp-form"><label class="wide">内容<input id="wpEditLabel" maxlength="300"></label><label>日付<input type="date" id="wpEditDate"></label><label>分野<select id="wpEditDomain"></select></label><label>状態<select id="wpEditState"><option value="suggested">提案</option><option value="accepted">採用済み</option><option value="done">完了</option><option value="dismissed">見送り</option></select></label></div><div id="wpEditTimes"><label><input id="wpEditAllDay" type="checkbox"> 終日</label><div class="wp-form"><label>開始<input id="wpEditStart" type="time"></label><label>終了<input id="wpEditEnd" type="time"></label><label>終了日<input id="wpEditEndDate" type="date"></label></div></div><p class="wp-sub">保存すると、以後のAI取り込みからこの項目を保護します。</p><p id="wpEditStatus" class="wp-status" role="status"></p><button id="wpEditSave" type="button">保存</button></div></dialog>
   <dialog id="wpContextDlg" class="wp-modal"><div class="wp-modal-body"><div class="wp-head"><h2>AIに渡す情報</h2><button type="button" data-wp-close>閉じる</button></div><p id="wpContextStatus" class="wp-sub" role="status"></p><textarea id="wpContextText" rows="18"></textarea><button id="wpContextCopy" type="button">コピー</button></div></dialog>`);
@@ -2516,7 +2540,7 @@ async function rbSync(process=true){
  }catch(e){rbError=String(e.message||e);setSync('err','連携の確認が必要');return false;}
  finally{rbBusy=false;pushing=false;rbStatus();}
 }
-function rbRefresh(){render();if(document.getElementById('viewToday').style.display!=='none')tRender();if(document.getElementById('viewNutrition').style.display!=='none')renderNutrition();}
+function rbRefresh(){if(document.getElementById('viewToday').style.display!=='none')tRender();else render();if(document.getElementById('viewNutrition').style.display!=='none')renderNutrition();}
 function rbStatus(){document.querySelectorAll('[data-rb-status]').forEach(e=>e.textContent=rbError||(rbCache?.dirty?'端末の変更を送信待ち':rbLast?'最終同期 '+new Date(rbLast).toLocaleString('ja-JP'):'連携待ち'));}
 function rbPlanningContext(){return {at:new Date().toISOString(),scope:'this-device',weeks:Object.fromEntries(Object.entries(wpStore.weeks||{}).map(([k,v])=>[k,{planId:v.planId,importRevision:v.importRevision,entries:v.entries}])),periods:Object.fromEntries(Object.entries(PeriodPlannerCore.plans(wpStore)).map(([k,v])=>[k,{planId:v.planId,importRevision:v.importRevision,entries:v.entries}]))};}
 function rbButton(text,fn){const b=document.createElement('button');b.type='button';b.className='btn-ghost rb-small';b.textContent=text;b.onclick=fn;return b;}
@@ -2535,19 +2559,105 @@ function rbLocal(type,targetId,action,data,opts={}){
   rbMeta=result.state._bridge;localStorage.setItem(RB_BACKUP,JSON.stringify({at:now,local:rbCapture()}));rbInstall(rbNative(result.state));rbChanged();pushSoon();rbRefresh();return true;
  }catch(e){alert('保存できませんでした：'+e.message);return false;}
 }
-function rbRuleEditor(it){
- const {d,body}=rbDialog(it?'繰り返しを編集':'ToDoを追加'),now=RoutineBridgeCore.jst(),current=it?RoutineBridgeCore.itemAt(it,now):null,r=current?.rule||{freq:'day',startDate:now,interval:1},label=rbField(body,'内容','text',current?.label),group=rbField(body,'分類','',current?.group||GROUPS[0]?.id,Object.fromEntries(GROUPS.map(g=>[g.id,g.name]))),freq=rbField(body,'繰り返し','',r.freq,{once:'この日だけ',day:'N日ごと（1＝毎日）',week:'N週間ごと・曜日指定',month:'毎月',year:'毎年'}),interval=rbField(body,'間隔','number',r.interval||1),start=rbField(body,'開始日','date',r.startDate),end=rbField(body,'終了日（任意）','date',r.endDate),anchor=rbField(body,'基準日（隔週・N週）','date',r.anchor||r.startDate),days=rbField(body,'曜日：日0・月1〜土6（例 1,3,5）','text',(r.days||[1,2,3,4,5]).join(',')),monthDay=rbField(body,'毎月の日／月末はlast','text',r.monthDay||1),ordinal=rbField(body,'第N曜日（任意、最終は-1）','number',r.ordinal),wd=rbField(body,'第N曜日の曜日（0〜6）','number',r.weekday??1),month=rbField(body,'毎年の月','number',r.month||1),missing=rbField(body,'指定日がない月','',r.missing||'skip',{skip:'スキップ',last:'月末に実行'}),count=rbField(body,'最大回数（任意）','number',r.maxCount);
- let changeRule=null;if(it){const row=document.createElement('label');changeRule=document.createElement('input');changeRule.type='checkbox';row.append(changeRule,document.createTextNode('繰り返し条件も変更する'));body.insertBefore(row,freq.parentElement);const fields=[freq,interval,start,end,anchor,days,monthDay,ordinal,wd,month,missing,count];const visibility=()=>fields.forEach(f=>f.parentElement.hidden=!changeRule.checked);changeRule.onchange=visibility;visibility();body.append(rbText('p','条件を変更しない場合、元の曜日・期間・停止状態を保ちます。変更は今日以降に適用します。'));}
- body.append(rbButton('保存',()=>{const rule={freq:freq.value,interval:+interval.value,startDate:start.value};if(end.value)rule.endDate=end.value;if(count.value)rule.maxCount=+count.value;if(freq.value==='week'){rule.anchor=anchor.value;rule.days=days.value.split(',').map(x=>+x.trim());}if(['month','year'].includes(freq.value)){rule.missing=missing.value;if(ordinal.value){rule.ordinal=+ordinal.value;rule.weekday=+wd.value;}else rule.monthDay=monthDay.value==='last'?'last':+monthDay.value;}if(freq.value==='year')rule.month=+month.value;if(rbLocal('rule',it?.id||'rule-'+crypto.randomUUID(),it?'update':'create',{label:label.value,group:group.value,domain:current?.domain||'other',...(!it||changeRule.checked?{rule}:{})},{effectiveDate:now}))d.close();}));
+function rbEffectiveDate(it){
+ const today=RoutineBridgeCore.jst(),first=it?.ruleHistory?.[0]?.effectiveFrom;
+ return first&&first>today?first:today;
 }
-function rbRules(){const {body}=rbDialog('ToDo・繰り返し');body.append(rbButton('＋ ToDo',()=>{document.getElementById('rbDialog').close();rbRuleEditor();}));const state=rbCurrent(),date=RoutineBridgeCore.jst();for(const it of items){const v=RoutineBridgeCore.itemAt(it,date),row=document.createElement('details');row.className='rb-row';row.append(rbText('summary',v.label+' · '+(v.status||'active')));const next=RoutineBridgeCore.nextDate(it,date,state);row.append(rbText('p','次回 '+(next||'なし')+(v.rule?' · '+v.rule.startDate+'〜'+(v.rule.endDate||'期限なし'):'')));row.append(rbButton('編集',()=>{document.getElementById('rbDialog').close();rbRuleEditor(it);}));for(const [action,label] of [['pause','一時停止'],['resume','再開'],['stop','今後停止'],['delete','削除'],['restore','復元']])row.append(rbButton(label,()=>{if(rbLocal('rule',it.id,action,undefined,{effectiveDate:date})){document.getElementById('rbDialog').close();rbRules();}}));body.append(row);}}
+function rbRuleEditor(it,fromManager=false){
+ const {d,body}=rbDialog(it?'ルーチンを編集':'ToDo・ルーチンを追加');
+ const date=iso(tCur),effective=rbEffectiveDate(it),current=it?RoutineBridgeCore.itemAt(it,effective):null;
+ const draft=document.getElementById('todoInput');
+ const base=it?effective:date,parts=base.split('-').map(Number);
+ const r=current?.rule||{freq:it?({daily:'week',weekly:'week',monthly:'month',yearly:'year',once:'once'}[it.freq]||'day'):fromManager?'day':'once',
+   startDate:it?.once||base,days:it?.freq==='daily'?[1,2,3,4,5]:it?.days,monthDay:it?.dom?.[0]||it?.ymd?.[1],month:it?.ymd?.[0]};
+ const label=rbField(body,'内容','text',it?current.label:fromManager?'':draft.value.trim());
+ const change=it?rbField(body,'繰り返し条件も変更する','checkbox'):null;
+ const freq=rbField(body,'繰り返し','',r.freq,{once:'なし（この日だけ）',day:'毎日・数日ごと',week:'毎週・曜日指定',month:'毎月',year:'毎年'});
+ const group=rbField(body,'分類','',current?.group||GROUPS[0]?.id,Object.fromEntries(GROUPS.map(g=>[g.id,g.name])));
+ const start=rbField(body,'開始日','date',r.startDate);
+ const days=document.createElement('div');days.className='task-weekdays';body.append(days);
+ const selected=new Set(r.days||[new Date(r.startDate+'T12:00:00').getDay()]);
+ for(const w of [1,2,3,4,5,6,0]){
+   const b=rbButton(WD[w],()=>{if(selected.has(w))selected.delete(w);else selected.add(w);b.setAttribute('aria-pressed',String(selected.has(w)));});
+   b.setAttribute('aria-pressed',String(selected.has(w)));b.dataset.day=w;days.append(b);
+ }
+ const interval=rbField(body,'間隔','number',r.interval||1);
+ const anchor=rbField(body,'基準日（隔週など）','date',r.anchor||r.startDate);
+ start.onchange=()=>{if(!it)anchor.value=start.value;};
+ const month=rbField(body,'月','number',r.month||parts[1]);
+ const ordinal=rbField(body,'指定方法','',r.ordinal||0,{0:'日付を指定',1:'第1',2:'第2',3:'第3',4:'第4',5:'第5','-1':'最終'});
+ const wd=rbField(body,'曜日','',r.weekday??1,Object.fromEntries(WD.map((text,i)=>[i,text])));
+ const monthDay=rbField(body,'日付','',r.monthDay||parts[2],{...Object.fromEntries(Array.from({length:31},(_,i)=>[i+1,(i+1)+'日'])),last:'月末'});
+ const missing=rbField(body,'指定日がない月','',r.missing||'skip',{skip:'スキップ',last:'月末に実行'});
+ const end=rbField(body,'終了日（任意）','date',r.endDate),count=rbField(body,'最大回数（任意）','number',r.maxCount);
+ function visibility(){
+   const edit=!it||change.checked,once=freq.value==='once',monthly=['month','year'].includes(freq.value);
+   const show=(field,on)=>field.parentElement.hidden=!on;
+   show(freq,edit);show(group,it||!once);show(start,edit);start.parentElement.firstChild.textContent=once?'日付':'開始日';
+   days.hidden=!edit||freq.value!=='week';
+   for(const f of [interval,end,count])show(f,edit&&!once);
+   interval.parentElement.firstChild.textContent='間隔（'+({day:'日',week:'週',month:'か月',year:'年'}[freq.value]||'日')+'ごと）';
+   show(anchor,edit&&freq.value==='week'&&+interval.value>1);
+   show(month,edit&&freq.value==='year');show(ordinal,edit&&monthly);
+   show(wd,edit&&monthly&&+ordinal.value!==0);show(monthDay,edit&&monthly&&!+ordinal.value);show(missing,edit&&monthly);
+ }
+ if(change)change.onchange=visibility;
+ freq.onchange=ordinal.onchange=interval.oninput=visibility;visibility();
+ if(it)body.append(rbText('p','変更は '+effective+' 以降に適用されます。条件を変更しない場合は、元の曜日・期間・停止状態を保ちます。'));
+ const save=rbButton('保存',()=>{
+   const text=label.value.trim();if(!text){label.focus();return;}
+   const data={label:text,group:group.value,domain:current?.domain||'other'};
+   if(!it||change.checked){
+     if(!start.value){start.focus();return;}
+     if(!it&&freq.value==='once'){addTodayTodo(start.value,text);d.close();return;}
+     const rule={freq:freq.value,interval:freq.value==='once'?1:+interval.value,startDate:start.value};
+     if(freq.value!=='once'){
+       if(end.value)rule.endDate=end.value;
+       if(count.value)rule.maxCount=+count.value;
+     }
+     if(freq.value==='week'){
+       if(!selected.size){alert('曜日を選んでください');return;}
+       rule.anchor=rule.interval>1?anchor.value:start.value;rule.days=[...selected].sort();
+     }
+     if(['month','year'].includes(freq.value)){
+       rule.missing=missing.value;
+       if(+ordinal.value){rule.ordinal=+ordinal.value;rule.weekday=+wd.value;}
+       else rule.monthDay=monthDay.value==='last'?'last':+monthDay.value;
+     }
+     if(freq.value==='year')rule.month=+month.value;
+     if(it&&r.anchor&&r.freq===freq.value&&r.startDate===start.value&&freq.value!=='week')rule.anchor=r.anchor;
+     data.rule=rule;
+   }
+   if(rbLocal('rule',it?.id||'rule-'+crypto.randomUUID(),it?'update':'create',data,{effectiveDate:effective})){
+     if(!it&&!fromManager)draft.value='';
+     d.close();
+   }
+ });
+ save.className='btn-primary task-save';body.append(save);label.focus();
+}
+function rbRules(){
+ const {d,body}=rbDialog('ルーチン管理');
+ body.append(rbButton('＋ ルーチンを追加',()=>{d.close();rbRuleEditor(null,true);}));
+ const state=rbCurrent();
+ for(const it of items){
+   const date=rbEffectiveDate(it),v=RoutineBridgeCore.itemAt(it,date),row=document.createElement('details');row.className='rb-row';
+   const status=v.status||'active',name={active:'',paused:' · 一時停止中',stopped:' · 停止中',deleted:' · 削除済み'}[status];
+   row.append(rbText('summary',v.label+(name||'')));
+   row.ontoggle=()=>{
+     if(!row.open||row.querySelector('p'))return;
+     const next=RoutineBridgeCore.nextDate(it,date,state);
+     row.append(rbText('p','次回 '+(next||'なし')+(v.rule?' · '+v.rule.startDate+'〜'+(v.rule.endDate||'期限なし'):'')));
+     if(status!=='deleted')row.append(rbButton('編集',()=>{d.close();rbRuleEditor(it);}));
+     const actions=status==='deleted'?['restore']:status==='stopped'?['restore','delete']:[status==='paused'?'resume':'pause','stop','delete'];
+     for(const action of actions)row.append(rbButton({pause:'一時停止',resume:'再開',stop:'今後停止',delete:'削除',restore:'復元'}[action],()=>{
+       if(action==='delete'&&!confirm('このルーチンを削除しますか？'))return;
+       if(rbLocal('rule',it.id,action,undefined,{effectiveDate:date})){d.close();rbRules();}
+     }));
+   };
+   body.append(row);
+ }
+}
 function rbOccurrence(it,date,action){const s=RoutineBridgeCore.refresh(rbCurrent(),new Date().toISOString());return rbLocal('occurrence',it.id+'__'+date,action,undefined,{date,ruleRevision:s._bridge.meta['rule/'+it.id]?.revision||0});}
-function rbSharedTodos(host,date,includeRules){
- const box=document.createElement('div');box.className='rb-shared';
- if(includeRules)for(const it of items.filter(x=>RoutineBridgeCore.itemDue(x,date,rbCurrent()))){const row=document.createElement('div');row.className='rb-line';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!checks[date]?.[it.id];cb.setAttribute('aria-label',it.label);cb.onchange=()=>rbOccurrence(it,date,cb.checked?'complete':'reopen');row.append(cb,rbText('span',RoutineBridgeCore.itemAt(it,date).label),rbButton('休む',()=>rbOccurrence(it,date,'skip')));box.append(row);}
- if(!includeRules)for(const t of today[date]?.todo||[]){const row=document.createElement('div');row.className='rb-line';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!t.done;cb.onchange=()=>{t.done=cb.checked;tSave();rbRefresh();};row.append(cb,rbText('span',t.text));box.append(row);}
- host.append(box);
-}
 function rbActualEditor(record,date){
  const {d,body}=rbDialog(record?'実績を編集':'行動を記録'),label=rbField(body,'行動','text',record?.label),dateField=rbField(body,'日付','date',date),start=rbField(body,'開始（未確定は空欄）','time',record?.start),end=rbField(body,'終了（未確定は空欄）','time',record?.end),endDate=rbField(body,'終了日','date',record?.endDate||date),event=rbField(body,'種類','',record?.eventType||'interval',{interval:'行動・時間帯',point:'起床・到着などの時点',unknown:'時刻未確定'}),certainty=rbField(body,'時刻の確実性','',record?.certainty||'exact',{exact:'本人の明示',approximate:'本人の概算',estimated:'AI推定',unknown:'不明'}),cat=rbField(body,'カテゴリー','',record?.cat||'other',Object.fromEntries(T_CATS.map(c=>[c.id,c.name]))),domain=rbField(body,'分野','',record?.domain||'other',WeeklyPlannerCore.DOMAINS);
  body.append(rbButton('保存',()=>{const p={label:label.value,date:dateField.value,start:start.value||null,end:end.value||null,endDate:end.value?endDate.value:null,cat:cat.value,domain:domain.value,eventType:event.value,certainty:certainty.value,reportedAt:new Date().toISOString()};if(record?.relatedPlanId)p.relatedPlanId=record.relatedPlanId;if(rbLocal('actual',record?.id||'actual-'+crypto.randomUUID(),record?'update':'create',p))d.close();}));
@@ -2570,7 +2680,7 @@ function rbTimeline(d){
  }
  const list=document.createElement('div');list.className='rb-section';list.append(rbText('h3','Activity'));
  for(const x of dayActual.sort((a,b)=>(a.start||'99').localeCompare(b.start||'99'))){const estimated=[x.certainty,x.startCertainty,x.endCertainty].includes('estimated'),row=rbText('button',(x.start||'時刻未定')+(x.end?'–'+x.end:'')+'　'+x.label+(estimated?' · 推定':''));row.className='rb-activity';row.onclick=()=>rbActualEditor(x,x.date);list.append(row);}
- if(!list.querySelector('button'))list.append(rbText('small','実績はまだ記録されていません'));document.getElementById('rbActivity')?.remove();list.id='rbActivity';document.getElementById('chartLegend').after(list);rbSharedTodos(list,key,true);
+ if(!list.querySelector('button'))list.append(rbText('small','実績はまだ記録されていません'));document.getElementById('rbActivity')?.remove();list.id='rbActivity';document.getElementById('chartLegend').after(list);
  if(d.review){const details=document.createElement('details');details.append(rbText('summary','Review'));for(const [k,label] of [['ai','AI評価'],['good','良かった点'],['improve','改善点'],['handoff','翌日へ']])if(d.review[k])details.append(rbText('p',label+'：'+d.review[k]));list.append(details);}
  rbStatus();
 }
@@ -2620,17 +2730,23 @@ async function rbResolveConflict(){try{
  }catch(e){alert('競合を確認できません：'+e.message);}}
 function rbBoot(){
  if(rbCache?.dirty&&rbCache.local){try{rbMeta=rbCache.meta;rbInstall(rbCache.local);pendingPush=true;}catch(e){rbError=e.message;}}
- const originalPush=push,originalPull=pull,originalSoon=pushSoon,originalDue=dueToday,originalFreq=freqLabel,originalToday=tRender,originalCharts=drawCharts,originalNutrition=renderNutrition,originalRender=render,originalForm=openForm;
+ const originalPush=push,originalPull=pull,originalSoon=pushSoon,originalDue=dueToday,originalFreq=freqLabel,originalCharts=drawCharts,originalNutrition=renderNutrition,originalForm=openForm;
  pushSoon=function(){rbChanged();originalSoon();};
  push=async function(){if(rbMeta)return rbSync(false);return originalPush();};
  pull=async function(){if(rbMeta)return rbSync(true);return originalPull();};
- dueToday=function(it,d){return rbMeta&&!it.cal?RoutineBridgeCore.itemDue(it,iso(d),rbCurrent()):originalDue(it,d);};
- freqLabel=function(it){const v=RoutineBridgeCore.itemAt(it,iso(cur));return v.rule&&!v.legacy?((v.rule.interval||1)>1?'隔'+v.rule.interval:'毎')+({day:'日',week:'週',month:'月',year:'年',once:'単発'})[v.rule.freq]:originalFreq(it);};
- drawCharts=function(d){originalCharts(d);rbTimeline(d);};tRender=function(){originalToday();};renderNutrition=function(){originalNutrition();rbHealth();};
- render=function(){originalRender();document.getElementById('rbRoutine')?.remove();if(rbMeta){const box=document.createElement('div');box.id='rbRoutine';box.className='rb-section';box.append(rbButton('繰り返し・停止中',rbRules));if(routinePeriod==='daily')rbSharedTodos(box,iso(cur),false);const skipped=Object.entries(rbMeta.exceptions||{}).filter(([,v])=>v.date===iso(cur)&&v.skip);for(const [key,v] of skipped){const it=items.find(x=>x.id===v.ruleId);if(it)box.append(rbButton(it.label+' · スキップ取消',()=>rbOccurrence(it,v.date,'unskip')));}document.getElementById('groups').after(box);}};
+ dueToday=function(it,d){return rbMeta&&!it.cal?RoutineBridgeCore.itemDue(it,iso(d),{_bridge:rbMeta}):originalDue(it,d);};
+ freqLabel=function(it){
+   const v=RoutineBridgeCore.itemAt(it,iso(cur)),r=v.rule;
+   if(!r||v.legacy)return originalFreq(v.legacy||it);
+   if(r.freq==='once')return '単発';
+   const unit={day:'日',week:'週',month:'月',year:'年'}[r.freq];
+   return (r.interval>1?r.interval+(r.freq==='month'?'か月':unit)+'ごと':'毎'+unit)+(r.freq==='week'?' '+r.days.map(w=>WD[w]).join(''):'');
+ };
+ drawCharts=function(d){originalCharts(d);rbTimeline(d);};renderNutrition=function(){originalNutrition();rbHealth();};
+
  openForm=function(it){if(rbMeta&&formMode==='rt')return rbRuleEditor(it);return originalForm(it);};
  const manage=document.getElementById('manageBtn'),priorManage=manage.onclick;manage.onclick=()=>rbMeta?rbRules():priorManage();
- const fromRoutine=document.getElementById('todoFromRoutine'),priorCopy=fromRoutine.onclick;fromRoutine.onclick=()=>{if(rbMeta){tRender();document.getElementById('rbToday')?.scrollIntoView({block:'nearest'});}else priorCopy();};
+
  const host=document.getElementById('settingsDlg')?.querySelector('.dlg-f');if(host)host.prepend(rbButton('ChatGPT連携',()=>{document.getElementById('settingsDlg').close();rbSettings();}));
  window.addEventListener('focus',()=>{if(rbMeta&&!document.querySelector('dialog[open]'))void rbSync();});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rbMeta)void rbSync();});setInterval(()=>{if(rbMeta&&!document.hidden&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select')&&Date.now()-rbLast>300000)void rbSync();},30000);
  rbRefresh();
@@ -2638,66 +2754,73 @@ function rbBoot(){
 setTimeout(rbBoot,0);
 
 /* END ROUTINE BRIDGE */
-const ROUTINE_PERIODS={daily:{label:'Daily',description:'毎日・平日・単発予定',freq:'daily'},week:{label:'Week',description:'毎週のルーチン',freq:'weekly'},month:{label:'Month',description:'毎月のルーチン',freq:'monthly'},year:{label:'Year',description:'毎年のルーチン',freq:'yearly'}};
-let routinePeriod=load('routine_period_v1','daily');
-if(!Object.hasOwn(ROUTINE_PERIODS,routinePeriod))routinePeriod='daily';
-function routinePeriodFor(it){return it.cal||it.group==='cal'?'daily':({weekly:'week',monthly:'month',yearly:'year'}[it.freq]||'daily');}
-function selectRoutinePeriod(period){
-  if(!Object.hasOwn(ROUTINE_PERIODS,period))return;
-  routinePeriod=period;lset('routine_period_v1',routinePeriod);render();
+function updateTaskProgress(key=iso(cur),due=allItems().filter(it=>dueToday(it,cur))){
+  const singles=today[key]?.todo||[],dayChecks=checks[key]||{};
+  const planned=WeeklyPlannerCore.forDate(wpStore,key).filter(e=>e.value.kind==='todo');
+  const total=singles.length+due.length+planned.length;
+  const done=singles.filter(t=>t.done).length+due.filter(it=>dayChecks[it.id]).length+planned.filter(e=>e.state==='done').length;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById("progfill").style.width=pct+"%";
+  document.getElementById("progtxt").textContent=`${done} / ${total} 完了`;
+  document.getElementById("progpct").textContent=pct+"%";
+  document.getElementById('taskEmpty').hidden=total!==0;
 }
-document.querySelectorAll('[data-routine-period]').forEach(btn=>{btn.onclick=()=>selectRoutinePeriod(btn.dataset.routinePeriod);});
 function render(){
   if(questVisible)rqMigrateLegacy();
   const key=iso(cur);
-  document.getElementById("dnum").textContent=cur.getDate();
-  document.getElementById("dym").textContent=cur.getFullYear()+"."+String(cur.getMonth()+1).padStart(2,"0");
-  const wd=cur.getDay(),names=["日曜","月曜","火曜","水曜","木曜","金曜","土曜"];
-  document.getElementById("dwd").firstChild.textContent=names[wd];
-  const tag=document.getElementById("wdtag");tag.textContent=WD[wd];
-  tag.style.background=(wd===0)?"rgba(217,143,176,.18)":(wd===6)?"rgba(127,176,192,.18)":"rgba(127,150,170,.15)";
-  tag.style.color=(wd===0)?"#d98fb0":(wd===6)?"#7fb0c0":"#9fb8c8";
-  document.getElementById("datePick").value=key;
   document.getElementById("duty").value=duties[key]||"";
 
   const dayChecks=checks[key]||{};
-  const allDue=allItems().filter(it=>dueToday(it,cur)).map(it=>rbMeta&&!it.cal?RoutineBridgeCore.itemAt(it,key):it);
-  const due=allDue.filter(it=>(rbMeta&&routinePeriod==='daily')||routinePeriodFor(it)===routinePeriod),period=ROUTINE_PERIODS[routinePeriod];
-  document.querySelectorAll('[data-routine-period]').forEach(btn=>{const selected=btn.dataset.routinePeriod===routinePeriod;btn.classList.toggle('on',selected);btn.setAttribute('aria-pressed',String(selected));});
-  document.getElementById('routinePeriodHint').textContent='選択日に該当する'+period.description+'を表示 · この日の全ルーチン '+allDue.filter(it=>dayChecks[it.id]).length+' / '+allDue.length+' 完了';
+  const due=allItems().filter(it=>dueToday(it,cur)).map(it=>rbMeta&&!it.cal?RoutineBridgeCore.itemAt(it,key):it);
   const cont=document.getElementById("groups");cont.innerHTML="";
-  let total=0,done=0;
-  GROUPS.forEach(gr=>{
-    const list=due.filter(it=>it.group===gr.id);if(!list.length)return;
+  updateTaskProgress(key,due);
+  const groups=GROUPS.slice();
+
+  if(due.some(it=>!groups.some(g=>g.id===it.group)))groups.push({id:null,name:'その他',color:'#5fb3a3'});
+  groups.forEach(gr=>{
+    const list=due.filter(it=>gr.id===null?!GROUPS.some(g=>g.id===it.group):it.group===gr.id);if(!list.length)return;
     const wrap=document.createElement("div");wrap.className="group";
     const h=document.createElement("div");h.className="ghead";
     h.innerHTML=`<span class="gdot" style="background:${safeColor(gr.color)}"></span>
       <span class="gname" style="color:${safeColor(gr.color)}">${esc(gr.name)}</span>
-      <span class="gsub">${gr.sub}</span><span class="gline"></span>`;
+      <span class="gsub">${esc(gr.sub||"")}</span><span class="gline"></span>`;
     wrap.appendChild(h);
     const ul=document.createElement("ul");
     list.forEach(it=>{
-      total++;const isDone=!!dayChecks[it.id];if(isDone)done++;
-      const li=document.createElement("li");li.className="item"+(isDone?" done":"");
-      const badge=it.cal?(it.note||"予定"):(it.freq!=="daily"?freqLabel(it):"");
-      li.innerHTML=`<span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#cfe">
-        <path d="M5 12l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="label">${esc(it.label)}</span>
-        ${badge?`<span class="freq">${esc(badge)}</span>`:""}`;
-      li.onclick=()=>toggle(key,it.id);
+      const isDone=!!dayChecks[it.id];
+      const li=document.createElement('li');li.className='item'+(isDone?' done':'');
+      const cb=document.createElement('input');cb.type='checkbox';cb.checked=isDone;cb.className='task-check';
+      cb.setAttribute('aria-label',it.label);
+      const source=items.find(x=>x.id===it.id);
+      cb.onchange=()=>{
+        if(rbMeta&&!it.cal){
+          if(!rbOccurrence(source,key,cb.checked?'complete':'reopen'))cb.checked=isDone;
+        }else toggle(key,it.id);
+      };
+      const title=document.createElement('button');title.type='button';title.className='task-title';
+      const label=document.createElement('span');label.className='label';label.textContent=it.label;
+      const badge=document.createElement('small');badge.textContent=it.cal?(it.note||'予定'):(it.freq==='once'?'':'↻ ')+freqLabel(it);
+      title.append(label,badge);
+      title.setAttribute('aria-label',(it.cal?'完了を切替 ':'編集 ')+it.label);
+      title.onclick=()=>{if(it.cal){cb.click();return;}formMode='rt';openForm(source);};
+      li.append(cb,title);
+      if(rbMeta&&!it.cal)li.append(rbButton('休む',()=>rbOccurrence(source,key,'skip')));
       ul.appendChild(li);
     });
     wrap.appendChild(ul);cont.appendChild(wrap);
   });
-  if(total===0)cont.innerHTML='<div class="empty">この日に該当する'+period.label+'のルーチンはありません。</div>';
-  const pct=total?Math.round(done/total*100):0;
-  document.getElementById("progfill").style.width=pct+"%";
-  document.getElementById("progtxt").textContent=`${period.label}：${done} / ${total} 完了`;
-  document.getElementById("progpct").textContent=pct+"%";
+  const skipped=document.getElementById('skippedTasks');skipped.replaceChildren();
+  for(const ex of Object.values(rbMeta?.exceptions||{})){
+    if(!ex.skip||ex.date!==key)continue;
+    const it=items.find(x=>x.id===ex.ruleId);
+    if(it)skipped.append(rbButton(RoutineBridgeCore.itemAt(it,key).label+' · 休みを取消',()=>rbOccurrence(it,key,'unskip')));
+  }
   document.getElementById("streak").textContent="🔥 連続 "+streak()+"日";
   advAwardRoutines();
   rqRender(key);
-  wpRender();
+  if(document.getElementById("viewPlan").style.display!=="none"){
+    wpRender();
+  }
   wpRenderRoutineTodos();
 }
 function toggle(key,id){
@@ -2716,12 +2839,8 @@ function streak(){
 }
 
 /* ---------- nav ---------- */
-document.getElementById("prev").onclick=()=>{cur.setDate(cur.getDate()-1);setSharedDate(cur);};
-document.getElementById("next").onclick=()=>{cur.setDate(cur.getDate()+1);setSharedDate(cur);};
-document.getElementById("todayBtn").onclick=()=>{setSharedDate(new Date());};
-document.getElementById("datePick").onchange=e=>{const[y,m,da]=e.target.value.split("-").map(Number);setSharedDate(new Date(y,m-1,da));};
 document.getElementById("duty").onchange=e=>{duties[iso(cur)]=e.target.value;lset(K_DUTY,duties);pushSoon();wpRender();};
-document.getElementById("resetDay").onclick=()=>{if(confirm("この日のDaily・Week・Month・Yearすべてのチェックを消しますか？")){delete checks[iso(cur)];lset(K_CHECKS,checks);render();pushSoon();}};
+document.getElementById("resetDay").onclick=()=>{if(confirm("この日のルーチンとカレンダーのチェックを消しますか？")){delete checks[iso(cur)];lset(K_CHECKS,checks);render();pushSoon();}};
 document.getElementById("resetAll").onclick=()=>{
   if(!confirm("【警告】今の項目とグループをすべて消して、初期状態に戻します。\n本当に実行しますか？"))return;
   const ans=prompt("確認のため「リセット」と入力してください（キャンセルで中止）。\n※同期している場合、他の端末の項目も消えます。");
@@ -2756,7 +2875,7 @@ function openForm(it){
   document.getElementById("addDlgTitle").textContent = it ? (word+"を編集") : (word+"を追加");
   document.getElementById("f_label").value = it ? it.label : "";
   fillGroupSelect(it ? it.group : null);
-  document.getElementById("f_freq").value  = it ? it.freq : (formMode==='rt'?ROUTINE_PERIODS[routinePeriod].freq:'daily');
+  document.getElementById("f_freq").value  = it ? it.freq : (formMode==='rt'?'once':'daily');
   buildWd();
   if(it && it.freq==="weekly"){
     document.querySelectorAll("#wdPick span").forEach(s=>{
@@ -2771,9 +2890,12 @@ function openForm(it){
   document.getElementById("f_yd2").value = (it && it.ymd) ? it.ymd[3] : "";
   document.getElementById("f_once").value = (it && it.once) ? it.once : "";
   if(!it&&formMode==='rt'){
-    if(routinePeriod==='week')document.querySelector('#wdPick [data-w="'+cur.getDay()+'"]').classList.add('on');
-    if(routinePeriod==='month'){document.getElementById('f_dom1').value=cur.getDate();document.getElementById('f_dom2').value=cur.getDate();}
-    if(routinePeriod==='year'){document.getElementById('f_ym1').value=document.getElementById('f_ym2').value=cur.getMonth()+1;document.getElementById('f_yd1').value=document.getElementById('f_yd2').value=cur.getDate();}
+    document.getElementById('f_label').value=document.getElementById('todoInput').value.trim();
+    document.getElementById('f_once').value=iso(tCur);
+    document.querySelector('#wdPick [data-w="'+cur.getDay()+'"]').classList.add('on');
+    document.getElementById('f_dom1').value=document.getElementById('f_dom2').value=cur.getDate();
+    document.getElementById('f_ym1').value=document.getElementById('f_ym2').value=cur.getMonth()+1;
+    document.getElementById('f_yd1').value=document.getElementById('f_yd2').value=cur.getDate();
   }
   onFreqChange();
   addDlg.showModal();
@@ -2795,6 +2917,10 @@ document.getElementById("saveItem").onclick=()=>{
     data.ymd=[m1,d1,m2,d2];
   }
   if(freq==="once"){const o=document.getElementById("f_once").value;if(!o){alert("日付を選んでください");return;}data.once=o;}
+  if(formMode==='rt'&&!editingId){
+    if(freq==='once'){addTodayTodo(data.once,label);addDlg.close();return;}
+    document.getElementById('todoInput').value='';
+  }
   const arr=ctx.items();
   if(editingId){
     const it=arr.find(x=>x.id===editingId);
@@ -2877,8 +3003,8 @@ document.getElementById("g_add").onclick=()=>{
 };
 
 /* ---------- calendar tab ---------- */
-const viewCheck=document.getElementById("viewCheck"),viewCal=document.getElementById("viewCal");
-const tabCheck=document.getElementById("tabCheck"),tabCal=document.getElementById("tabCal");
+const viewCal=document.getElementById("viewCal");
+const tabCal=document.getElementById("tabCal");
 function showTab(which){
   if(!visibleTabs().includes(which))which=visibleTabs()[0];
   if(which!=="adventure"){advPause();advMusicStop();}
@@ -2889,7 +3015,6 @@ function showTab(which){
   document.getElementById("viewPlan").style.display=which==="plan"?"block":"none";
   document.getElementById("tabPlan").classList.toggle("on",which==="plan");
   if(which==="plan")wpRender();
-  viewCheck.style.display=which==="check"?"block":"none";
   vw.style.display=which==="workout"?"block":"none";
   viewCal.style.display=which==="cal"?"block":"none";
   vn.style.display=which==="notes"?"block":"none";
@@ -2900,7 +3025,6 @@ function showTab(which){
   document.getElementById("viewNutrition").style.display=which==="nutrition"?"block":"none";
   document.getElementById("tabNutrition").classList.toggle("on",which==="nutrition");
   if(which==="nutrition")renderNutrition();
-  tabCheck.classList.toggle("on",which==="check");
   document.getElementById("tabToday").classList.toggle("on",which==="today");
   document.getElementById("tabWorkout").classList.toggle("on",which==="workout");
   tabCal.classList.toggle("on",which==="cal");
@@ -2908,7 +3032,6 @@ function showTab(which){
   document.getElementById("tabInvest").classList.toggle("on",which==="invest");
   document.getElementById("tabPacking").classList.toggle("on",which==="packing");
   document.getElementById("tabLife").classList.toggle("on",which==="life");
-  if(which==="check")render();
   if(which==="cal")renderCal();
   if(which==="workout"){wCur=new Date(cur);wRender();}
   if(which==="notes")renderNotes();
@@ -2921,7 +3044,6 @@ function showTab(which){
   const activeBtn=document.getElementById(TAB_BTN_ID[which]);
   if(activeBtn){const bar=activeBtn.parentElement,r=activeBtn.getBoundingClientRect(),b=bar.getBoundingClientRect();if(r.left<b.left)bar.scrollLeft+=r.left-b.left;else if(r.right>b.right)bar.scrollLeft+=r.right-b.right;}
 }
-tabCheck.onclick=()=>showTab("check");
 document.getElementById("tabPlan").onclick=()=>showTab("plan");
 document.querySelectorAll('[data-plan-period]').forEach(b=>b.onclick=()=>selectPlanPeriod(b.dataset.planPeriod));
 document.querySelectorAll('[data-calendar-section]').forEach(b=>b.onclick=()=>openCalendarSection(b.dataset.calendarSection));
@@ -3042,7 +3164,7 @@ document.getElementById("dayClose").onclick=()=>{dayDlg.close();renderCal();};
 document.getElementById("dayGoto").onclick=()=>{
   if(!dayDlgDate)return;
   cur=new Date(dayDlgDate);cur.setHours(0,0,0,0);
-  dayDlg.close();showTab("check");render();
+  dayDlg.close();showTab("today");
 };
 
 /* ---------- workout tab ---------- */
@@ -3236,8 +3358,12 @@ function tRender(){
   const tl=document.getElementById("todoList");tl.innerHTML="";
   d.todo.forEach((t,i)=>{
     const row=document.createElement("div");row.className="todo-row"+(t.done?" done":"");
-    row.innerHTML=`<span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#cfe"><path d="M5 12l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tx">${esc(t.text)}</span><button class="rm">×</button>`;
-    row.querySelector(".check").onclick=(e)=>{e.stopPropagation();t.done=!t.done;tSave();tRender();};
+    const check=document.createElement('input');check.type='checkbox';check.className='check task-check';
+    check.checked=!!t.done;check.setAttribute('aria-label',t.text);
+    const title=rbText('button',t.text);title.className='tx';title.setAttribute('aria-expanded',String(todoOpen.has(t.id||i)));
+    const remove=rbText('button','×');remove.className='rm';remove.setAttribute('aria-label',t.text+'を削除');
+    row.append(check,title,remove);
+    check.onchange=()=>{t.done=check.checked;tSave();tRender();};
     row.querySelector(".tx").onclick=()=>{
       if(todoOpen.has(t.id||i))todoOpen.delete(t.id||i);else todoOpen.add(t.id||i);
       tRender();
@@ -3245,12 +3371,16 @@ function tRender(){
     row.querySelector(".rm").onclick=(e)=>{e.stopPropagation();d.todo.splice(i,1);tSave();tRender();};
     tl.appendChild(row);
     if(todoOpen.has(t.id||i)){
+      const name=document.createElement('input');name.value=t.text;name.setAttribute('aria-label','ToDoを編集');
+      name.onchange=()=>{name.value=name.value.trim()||t.text;t.text=name.value;title.textContent=t.text;check.setAttribute('aria-label',t.text);remove.setAttribute('aria-label',t.text+'を削除');tSave();};
       const md=document.createElement("div");md.className="todo-memo";
+      md.append(name);
       const ta=document.createElement("textarea");ta.rows=3;ta.value=t.memo||"";ta.placeholder="ここに具体的な内容を書けます（例：〇〇の本を読む、△△を調べる）";
       ta.onchange=()=>{t.memo=ta.value;tSave();};
       md.appendChild(ta);tl.appendChild(md);
     }
   });
+  render();
   // plan
   const pl=document.getElementById("planList");pl.innerHTML="";
   const plan=d.plan.slice().sort((a,b)=>(hm2min(a.start)||0)-(hm2min(b.start)||0));
@@ -3292,17 +3422,16 @@ document.getElementById("tPrev").onclick=()=>{tCur.setDate(tCur.getDate()-1);set
 document.getElementById("tNext").onclick=()=>{tCur.setDate(tCur.getDate()+1);setSharedDate(tCur);};
 document.getElementById("tTodayBtn").onclick=()=>{setSharedDate(new Date());};
 document.getElementById("tDatePick").onchange=e=>{const[y,m,da]=e.target.value.split("-").map(Number);setSharedDate(new Date(y,m-1,da));};
-document.getElementById("todoInput").onkeydown=e=>{
-  if(e.key==="Enter"){const v=e.target.value.trim();if(!v)return;tData(iso(tCur)).todo.push({text:v,done:false});e.target.value="";tSave();tRender();}
+function addTodayTodo(date,text){
+  tData(date).todo.push({id:'t'+crypto.randomUUID(),text,done:false});
+  document.getElementById('todoInput').value='';tSave();tRender();
+}
+document.getElementById('todoInput').onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing&&e.target.value.trim())addTodayTodo(iso(tCur),e.target.value.trim());
 };
-document.getElementById("todoFromRoutine").onclick=()=>{
-  const due=allItems().filter(it=>dueToday(it,tCur)&&!it.cal);
-  if(!due.length){alert("この日のルーチン項目はありません。");return;}
-  openPicker("やりたいことに取り込む",due.map(it=>it.label),(chosen)=>{
-    const d=tData(iso(tCur));chosen.forEach(lbl=>d.todo.push({text:lbl,done:false}));
-    tSave();tRender();
-  });
-};
+const hideDone=document.getElementById('hideDone');
+hideDone.checked=load('routine_today_hide_done',false)===true;
+hideDone.onchange=()=>lset('routine_today_hide_done',hideDone.checked);
 document.getElementById("tReflection").onchange=e=>{tData(iso(tCur)).reflection=e.target.value;tSave();};
 
 /* plan add/edit */
@@ -4428,7 +4557,7 @@ function lifeBuildExport(){
     }).join("\n"):"- （未記入）")+"\n";}
   });
   body+="■ 前線（実行中・最大3）：\n"+fronts;
-  // 今のルーチン（Routineタブの習慣）も渡す：間引きの相談に使えるように
+  // 今のルーチン（Todayの習慣）も渡す：間引きの相談に使えるように
   try{
     if(Array.isArray(items)&&items.length){
       const gname={};(GROUPS||[]).forEach(g=>{gname[g.id]=g.name;});
@@ -4481,13 +4610,12 @@ applyTheme(theme);
 function setTheme(t){theme=t;lset("routine_theme_v1",theme);applyTheme(theme);paintThemePick();}
 document.getElementById("themeToggle").onclick=()=>setTheme(theme==="light"?"dark":"light");
 
-const TAB_DEFAULTS={plan:"Plan",check:"Routine",today:"Today",workout:"Training",cal:"Calendar",notes:"Notes",invest:"Investment",packing:"Packing",life:"Lifehack",nutrition:"Nutrition",adventure:"Adventure"};
+const TAB_DEFAULTS={plan:"Plan",today:"Today",workout:"Training",cal:"Calendar",notes:"Notes",invest:"Investment",packing:"Packing",life:"Lifehack",nutrition:"Nutrition",adventure:"Adventure"};
 let tabNames=load("routine_tabnames_v1",{});
 function applyTabNames(){
   document.getElementById("tabPlan").textContent=tabNames.plan||TAB_DEFAULTS.plan;
   document.getElementById("tabAdventure").textContent=tabNames.adventure||TAB_DEFAULTS.adventure;
   document.getElementById("tabNutrition").textContent=tabNames.nutrition||TAB_DEFAULTS.nutrition;
-  document.getElementById("tabCheck").textContent=tabNames.check||TAB_DEFAULTS.check;
   document.getElementById("tabToday").textContent=tabNames.today||TAB_DEFAULTS.today;
   document.getElementById("tabWorkout").textContent=tabNames.workout||TAB_DEFAULTS.workout;
   document.getElementById("tabCal").textContent=tabNames.cal||TAB_DEFAULTS.cal;
@@ -4498,8 +4626,8 @@ function applyTabNames(){
 }
 applyTabNames();
 
-const TAB_ORDER_DEFAULT=["check","plan","today","adventure","workout","cal","nutrition","notes","invest","packing","life"];
-const TAB_BTN_ID={plan:"tabPlan",check:"tabCheck",today:"tabToday",workout:"tabWorkout",cal:"tabCal",notes:"tabNotes",invest:"tabInvest",packing:"tabPacking",life:"tabLife",nutrition:"tabNutrition",adventure:"tabAdventure"};
+const TAB_ORDER_DEFAULT=["today","plan","adventure","workout","cal","nutrition","notes","invest","packing","life"];
+const TAB_BTN_ID={plan:"tabPlan",today:"tabToday",workout:"tabWorkout",cal:"tabCal",notes:"tabNotes",invest:"tabInvest",packing:"tabPacking",life:"tabLife",nutrition:"tabNutrition",adventure:"tabAdventure"};
 let tabOrder=load("routine_taborder_v1",null);
 if(!Array.isArray(tabOrder)||!tabOrder.length){tabOrder=TAB_ORDER_DEFAULT.slice();}
 // 新しいタブが増えたら、既存の並び順の末尾に足す（既存の並びは尊重）
@@ -4517,9 +4645,8 @@ if(load("routine_adventure_hidden_v1",false)!==true){
 function visibleTabs(){return tabOrder.filter(k=>tabVisibility[k]!==false);}
 // 保存済みのタブID・名前・順序を維持し、入口だけをカテゴリに分ける。
 const ROUTINE_NAV_GROUPS=[
-  {id:'routine',label:'Routine',tabs:['check','adventure'],icon:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="m8 12 3 3 5-6"/>'},
+  {id:'today',label:'Today',tabs:['today','adventure'],icon:'<circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>'},
   {id:'plan',label:'Plan',tabs:['plan'],icon:'<path d="M5 3h10l4 4v14H5Z"/><path d="M9 11h6m-6 4h6M15 3v5h4"/>'},
-  {id:'today',label:'Today',tabs:['today'],icon:'<circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>'},
   {id:'calendar',label:'Calendar',tabs:['cal','nutrition','workout'],icon:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h2m3 0h2m-7 3h2m3 0h2"/>'},
   {id:'notes',label:'Notes',tabs:['notes','packing','invest','life'],icon:'<path d="M5 3h11l3 3v15H5Z"/><path d="M9 9h6m-6 4h6m-6 4h4"/>'}
 ];
@@ -4530,12 +4657,11 @@ function renderRoutineNav(which){
   const group=routineNavGroup(which);if(!group)return;
   routineNavMemory[group.id]=which;
   const bar=document.querySelector('.tabbar'),tabs=routineGroupTabs(group.id);
-  tabOrder.forEach(k=>{const btn=document.getElementById(TAB_BTN_ID[k]);btn.style.display=tabs.includes(k)&&which!=='plan'&&group.id!=='calendar'&&!(which==='check'&&k==='check')?'':'none';btn.setAttribute('aria-current',k===which?'page':'false');});
-  document.querySelectorAll('[data-routine-period]').forEach(btn=>{btn.style.display=which==='check'?'':'none';});
+  tabOrder.forEach(k=>{const btn=document.getElementById(TAB_BTN_ID[k]);btn.style.display=tabs.includes(k)&&which!=='plan'&&group.id!=='calendar'?'':'none';btn.setAttribute('aria-current',k===which?'page':'false');});
   document.querySelectorAll('[data-plan-period]').forEach(btn=>{btn.style.display=which==='plan'?'':'none';const on=btn.dataset.planPeriod===planPeriod;btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',String(on));});
   const sections=[...(tabs.includes('cal')?['calendar']:[]),...(tabs.some(k=>k==='nutrition'||k==='workout')?['health']:[])];
   document.querySelectorAll('[data-calendar-section]').forEach(btn=>{btn.style.display=group.id==='calendar'&&sections.includes(btn.dataset.calendarSection)?'':'none';const on=btn.dataset.calendarSection===(which==='cal'?'calendar':'health');btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',String(on));});
-  bar.hidden=which!=='check'&&which!=='plan'&&(group.id==='calendar'?sections.length<2:tabs.length<2);
+  bar.hidden=which!=='plan'&&(group.id==='calendar'?sections.length<2:tabs.length<2);
   renderHealthSubnav(which);
   const nav=document.getElementById('primaryNav'),focused=nav.contains(document.activeElement)?document.activeElement.dataset.navGroup:null;
   nav.replaceChildren();
@@ -4543,12 +4669,19 @@ function renderRoutineNav(which){
     const btn=document.createElement('button');btn.type='button';btn.dataset.navGroup=g.id;
     btn.setAttribute('aria-current',g.id===group.id?'page':'false');
     btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+g.icon+'</svg><span>'+g.label+'</span>';
-    btn.onclick=()=>{const choices=routineGroupTabs(g.id);showTab(choices.includes(routineNavMemory[g.id])?routineNavMemory[g.id]:choices[0]);window.scrollTo({top:0,behavior:'instant'});};
+    btn.onclick=()=>{const choices=routineGroupTabs(g.id);showTab(choices.includes("today")?"today":choices.includes(routineNavMemory[g.id])?routineNavMemory[g.id]:choices[0]);window.scrollTo({top:0,behavior:'instant'});};
     nav.appendChild(btn);if(focused===g.id)btn.focus({preventScroll:true});
   });
 }
-if(!visibleTabs().length)tabVisibility.check=true;
-let startupTab=load("routine_startup_tab_v1","check");
+let startupTab=load("routine_startup_tab_v1","today");
+if(load('routine_today_merged_v1',false)!==true){
+  if(tabVisibility.check!==false||startupTab==='check')tabVisibility.today=true;
+  delete tabVisibility.check;
+  lset('routine_tab_visibility_v1',tabVisibility);
+  lset('routine_today_merged_v1',true);
+}
+if(startupTab==='check'){startupTab='today';lset('routine_startup_tab_v1',startupTab);}
+if(!visibleTabs().length)tabVisibility.today=true;
 if(!visibleTabs().includes(startupTab)){startupTab=visibleTabs()[0];lset("routine_startup_tab_v1",startupTab);}
 function applyTabVisibility(){
   document.querySelector(".adventure-launch").hidden=tabVisibility.adventure===false;
@@ -4602,7 +4735,6 @@ function paintThemePick(){
 document.getElementById("settingsBtn").onclick=()=>{
   paintThemePick();
   document.getElementById("tn_plan").value=tabNames.plan||"";
-  document.getElementById("tn_check").value=tabNames.check||"";
   document.getElementById("tn_today").value=tabNames.today||"";
   document.getElementById("tn_workout").value=tabNames.workout||"";
   document.getElementById("tn_cal").value=tabNames.cal||"";
@@ -4732,7 +4864,6 @@ document.querySelectorAll("#themePick span").forEach(s=>{
 document.getElementById("settingsSave").onclick=()=>{
   tabNames={
     plan:document.getElementById("tn_plan").value.trim(),
-    check:document.getElementById("tn_check").value.trim(),
     today:document.getElementById("tn_today").value.trim(),
     workout:document.getElementById("tn_workout").value.trim(),
     cal:document.getElementById("tn_cal").value.trim(),
@@ -4754,7 +4885,7 @@ function installRoutineSwipe(){
  const current=()=>visibleTabs().find(id=>document.getElementById(TAB_BTN_ID[id]).classList.contains('on'));
  function blocked(target){
   if(document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select,[contenteditable="true"]'))return true;
-  if(!target.closest('#viewPlan,#viewCheck,#viewToday,#viewWorkout,#viewCal,#viewNotes,#viewInvest,#viewPacking,#viewLife,#viewNutrition'))return true;
+  if(!target.closest('#viewPlan,#viewToday,#viewWorkout,#viewCal,#viewNotes,#viewInvest,#viewPacking,#viewLife,#viewNutrition'))return true;
   if(target.closest('input,textarea,select,button,a,[contenteditable="true"],canvas,[draggable="true"]'))return true;
   for(let el=target;el&&el!==document.body;el=el.parentElement){
    if(el.scrollWidth>el.clientWidth+5&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true;
@@ -4776,7 +4907,6 @@ function installRoutineSwipe(){
   const t=Array.from(e.changedTouches).find(t=>t.identifier===start.id);if(!t)return;
   const dx=t.clientX-start.x,dy=t.clientY-start.y;
   if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.6||document.querySelector('dialog[open]'))return;
-  if(start.tab==='check'){const periods=Object.keys(ROUTINE_PERIODS),next=periods.indexOf(routinePeriod)+(dx<0?1:-1);if(next>=0&&next<periods.length)selectRoutinePeriod(periods[next]);return;}
   if(start.tab==='plan'){const next=PLAN_PERIODS.indexOf(planPeriod)+(dx<0?1:-1);if(next>=0&&next<PLAN_PERIODS.length)selectPlanPeriod(PLAN_PERIODS[next]);return;}
   const order=routineGroupTabs(routineNavGroup(start.tab).id),next=order.indexOf(start.tab)+(dx<0?1:-1);
   if(next>=0&&next<order.length)showTab(order[next]);
@@ -4785,7 +4915,7 @@ function installRoutineSwipe(){
 
 installRoutineSwipe();
 new ResizeObserver(entries=>{document.documentElement.style.setProperty('--routine-nav-height',entries[0].target.getBoundingClientRect().height+'px');}).observe(document.getElementById('primaryNav'));
-const APP_VERSION="OS v7.52"; // 同期軽量化・圧縮バックアップ
+const APP_VERSION="OS v7.53"; // Todayにルーチンを統合
 document.getElementById("verLabel").textContent=APP_VERSION;
 document.getElementById("verBar").textContent=APP_VERSION;
 render();

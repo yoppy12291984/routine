@@ -2877,8 +2877,25 @@ async function rbRequest(action,body){
  if(!gasUrl)throw Error('同期先が未設定です');const url=new URL(gasUrl);url.searchParams.set('bridge',action);url.searchParams.set('v',Date.now());
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);try{const r=await fetch(url.href,body?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:controller.signal}:{method:'GET',cache:'no-store',signal:controller.signal});const j=await r.json();if(j?.format!=='routine-bridge-v1')throw Error('GASの連携更新が必要です');if(!j.ok)throw Error(j.error||'同期失敗');if(j.storage)rbStorage=j.storage;return j;}finally{clearTimeout(timer);}
 }
+// A successful upload says nothing about inbox processing. Keep a separate clock.
+let rbInitialPull=false,rbReceivedAt=0,rbReceivePending=false,rbReceiveTimer=0;
+function rbQueueReceive(delay=200){
+ rbReceivePending=true;
+ if(rbReceiveTimer||document.hidden||!gasUrl)return;
+ rbReceiveTimer=setTimeout(()=>{
+  rbReceiveTimer=0;
+  if(!rbReceivePending||document.hidden)return;
+  if(rbInitialPull||adventureRunning||rbBusy||document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select')){
+   rbQueueReceive(1500);return;
+  }
+  void rbSync(true);
+ },delay);
+}
 async function rbSync(process=true){
- if(rbBusy||!gasUrl)return false;rbBusy=true;setSync('busy','連携中…');
+ if(!gasUrl)return false;
+ if(rbInitialPull||rbBusy){if(process)rbQueueReceive();return false;}
+ if(process)rbReceivePending=false;
+ rbBusy=true;setSync('busy','連携中…');
  try{
   let remote=await rbRequest('status');if(Array.isArray(remote.calendar)){
     calItems=remote.calendar;
@@ -2894,19 +2911,26 @@ async function rbSync(process=true){
    const after=rbCapture(),mergedAfter=RoutineBridgeCore.merge(sent,after,rbNative(remote.state));
    const dirty=RoutineBridgeCore.canonical(mergedAfter)!==RoutineBridgeCore.canonical(rbNative(remote.state));
    rbObserve(remote.state,remote.token);rbInstall(mergedAfter);rbCache.dirty=dirty;pendingPush=dirty;rbPersist();
-   if(dirty){setSync('busy','追加の編集を保存待ち');return false;}
+   if(dirty){if(process)rbQueueReceive(1500);setSync('busy','追加の編集を保存待ち');return false;}
   }else{rbObserve(remote.state,remote.token);rbInstall(rbNative(remote.state));}
-  if(process&&rbMeta?.settings.enabled&&!document.hidden&&!document.querySelector('dialog[open]')){
+  if(process&&rbMeta?.settings.enabled){
+   if(document.hidden||document.querySelector('dialog[open]'))rbQueueReceive(1500);
+   else{
+   const previousCount=Object.keys(rbMeta.receipts||{}).length;
    const expected=RoutineBridgeCore.canonical(rbCapture());remote=await rbRequest('process',{planning:rbPlanningContext()});
-   if(expected!==RoutineBridgeCore.canonical(rbCapture())||rbCache.dirty){rbError='操作中のため受信結果は次回同期で確認します';return false;}
+   if(expected!==RoutineBridgeCore.canonical(rbCapture())||rbCache.dirty){rbError='操作中のため受信結果は次回同期で確認します';rbQueueReceive(1500);return false;}
    rbObserve(remote.state,remote.token);rbInstall(rbNative(remote.state));
+   rbReceivedAt=Date.now();
+   // Continue only when a full batch advanced the server receipt count.
+   if(Object.keys(rbMeta.receipts||{}).length-previousCount>=25)rbQueueReceive(1500);
+   }
   }
   pendingPush=false;rbCache.dirty=false;rbCache.local=rbCapture();rbPersist();rbLast=Date.now();rbError='';setSync('ok','同期済み '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}));rbRefresh();wpAutoSynced(gasUrl);return true;
  }catch(e){rbError=String(e.message||e);setSync('err','連携の確認が必要');return false;}
  finally{rbBusy=false;pushing=false;rbStatus();}
 }
 function rbRefresh(){if(document.getElementById('viewToday').style.display!=='none')tRender();else render();if(document.getElementById('viewOverview').style.display!=='none')renderOverview();if(document.getElementById('viewNutrition').style.display!=='none')renderNutrition();}
-function rbStatus(){document.querySelectorAll('[data-rb-status]').forEach(e=>e.textContent=rbError||(rbCache?.dirty?'端末の変更を送信待ち':rbLast?'最終同期 '+new Date(rbLast).toLocaleString('ja-JP'):'連携待ち'));}
+function rbStatus(){document.querySelectorAll('[data-rb-status]').forEach(e=>e.textContent=rbError||(rbCache?.dirty?'端末の変更を送信待ち':rbLast?'最終同期 '+new Date(rbLast).toLocaleString('ja-JP'):'連携待ち')+(rbMeta?.settings.enabled?(rbReceivedAt?' ／ 最終受信確認 '+new Date(rbReceivedAt).toLocaleString('ja-JP'):' ／ 受信未確認'):''));}
 function rbPlanningContext(){return {at:new Date().toISOString(),scope:'this-device',weeks:Object.fromEntries(Object.entries(wpStore.weeks||{}).map(([k,v])=>[k,{planId:v.planId,importRevision:v.importRevision,entries:v.entries}])),periods:Object.fromEntries(Object.entries(PeriodPlannerCore.plans(wpStore)).map(([k,v])=>[k,{planId:v.planId,importRevision:v.importRevision,entries:v.entries}]))};}
 function rbButton(text,fn){const b=document.createElement('button');b.type='button';b.className='btn-ghost rb-small';b.textContent=text;b.onclick=fn;return b;}
 function rbText(tag,text){const e=document.createElement(tag);e.textContent=text;return e;}
@@ -3108,6 +3132,7 @@ function rbInsights(){
 function rbSettings(){
  const {d,body}=rbDialog('ChatGPT連携'),cfg=rbMeta?.settings||{enabled:false,mode:'explicit',categories:['actual','meal','health','reflection'],historyDays:7};
  const status=rbText('p','');status.dataset.rbStatus='';body.append(status);
+ if(cfg.enabled)body.append(rbButton('今すぐ受信',()=>{d.close();rbQueueReceive(0);}));
  if(rbError.startsWith('sync_conflict'))body.append(rbButton('同期の競合を確認',()=>{d.close();void rbResolveConflict();}));
  body.append(rbText('small','有効化後は、ほかの端末も最新版を再読み込みしてください。旧版からの保存を停止し、既存データを保護します。'));
  body.append(rbButton('初回接続・有効化',async()=>{try{d.close();localStorage.setItem(RB_BACKUP,JSON.stringify({at:new Date().toISOString(),local:rbCapture()}));if(pendingPush||rbCache?.dirty){await push();if(pendingPush||rbCache?.dirty)throw Error('端末の変更が未送信です。同期を完了してから有効化してください');}await rbRequest('enable');if(!await rbSync())throw Error(rbError);rbSettings();}catch(e){rbError=e.message;rbSettings();}}));
@@ -3129,7 +3154,12 @@ function rbBoot(){
  const originalPush=push,originalPull=pull,originalSoon=pushSoon,originalDue=dueToday,originalFreq=freqLabel,originalCharts=drawCharts,originalForm=openForm;
  pushSoon=function(){rbChanged();originalSoon();};
  push=async function(){if(rbMeta)return rbSync(false);return originalPush();};
- pull=async function(){if(rbMeta)return rbSync(true);return originalPull();};
+ pull=async function(){
+  if(rbMeta)return rbSync(true);
+  const result=await originalPull();
+  if(rbMeta?.settings.enabled)rbQueueReceive();
+  return result;
+ };
  dueToday=function(it,d){return rbMeta&&!it.cal?RoutineBridgeCore.itemDue(it,iso(d),{_bridge:rbMeta}):originalDue(it,d);};
  freqLabel=function(it){
    const v=RoutineBridgeCore.itemAt(it,iso(cur)),r=v.rule;
@@ -3144,8 +3174,23 @@ function rbBoot(){
  const manage=document.getElementById('manageBtn'),priorManage=manage.onclick;manage.onclick=()=>rbMeta?rbRules():priorManage();
 
  const host=document.getElementById('settingsDlg')?.querySelector('.dlg-f');if(host)host.prepend(rbButton('ChatGPT連携',()=>{document.getElementById('settingsDlg').close();rbSettings();}));
- window.addEventListener('focus',()=>{if(rbMeta&&!document.querySelector('dialog[open]'))void rbSync();});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rbMeta)void rbSync();});setInterval(()=>{if(rbMeta&&!document.hidden&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select')&&Date.now()-rbLast>300000)void rbSync();},30000);
+ const resume=()=>{if(rbMeta&&!document.hidden)rbQueueReceive();};
+ window.addEventListener('focus',resume);
+ window.addEventListener('online',resume);
+ document.addEventListener('visibilitychange',resume);
+ setInterval(()=>{
+  if(rbMeta&&!document.hidden&&Date.now()-(rbMeta.settings.enabled?rbReceivedAt:rbLast)>300000)rbQueueReceive();
+ },30000);
  rbRefresh();
+ // Keep the legacy startup merge and view refresh unless local edits need a bridge commit.
+ if(rbMeta&&(rbCache?.dirty||localBusy()))rbQueueReceive(0);
+ else{
+  rbInitialPull=true;
+  void originalPull().finally(()=>{
+   rbInitialPull=false;
+   if(rbMeta?.settings.enabled)rbQueueReceive(0);
+  });
+ }
 }
 setTimeout(rbBoot,0);
 
@@ -5632,17 +5677,17 @@ function installRoutineSwipe(){
 
 installRoutineSwipe();
 new ResizeObserver(entries=>{document.documentElement.style.setProperty('--routine-nav-height',entries[0].target.getBoundingClientRect().height+'px');}).observe(document.getElementById('primaryNav'));
-const APP_VERSION="OS v7.61"; // Scheduleの心がけの直前に当日のToDoを表示
+const APP_VERSION="OS v7.62"; // 起動・復帰時の受信と保存を分離
 document.getElementById("verLabel").textContent=APP_VERSION;
 document.getElementById("verBar").textContent=APP_VERSION;
 render();
 applyTabVisibility();
 showTab(startupTab);
 adventureBooted=true;
-pull();
+// rbBoot starts the initial pull after installing the bridge handlers.
 // 未送信が残っていれば定期的に再送を試みる（保存漏れでチェックが消えるのを防ぐ）
 setInterval(()=>{if(pendingPush&&!pushing&&gasUrl)push();},20000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(pendingPush&&!pushing)push();else pull();}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!rbMeta){if(pendingPush&&!pushing)push();else pull();}});
 // Todayを開いていて今日を見ているときは、現在時刻の針を1分ごとに更新
 setInterval(()=>{
   if(document.getElementById("viewToday").style.display!=="none" && iso(tCur)===iso(new Date())){
